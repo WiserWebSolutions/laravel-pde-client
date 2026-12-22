@@ -91,11 +91,18 @@ trait HasDataAvailability
         ));
     }
 
+    private function resolveFieldName(string $property): string
+    {
+        if ($property === 'institutionName' && ! isset($this->fieldAvailability[$property]) && isset($this->fieldAvailability['districtName'])) {
+            return 'districtName';
+        }
+
+        return $property;
+    }
+
     public function availability(string $property): DataAvailability
     {
-        if ($property === 'institutionName' && ! array_key_exists('institutionName', $this->fieldAvailability)) {
-            $property = 'districtName';
-        }
+        $property = $this->resolveFieldName($property);
 
         return $this->fieldAvailability[$property]
             ?? throw new InvalidArgumentException('Unknown data property ['.$property.'] on '.static::class.'.');
@@ -115,10 +122,7 @@ trait HasDataAvailability
     /** @return list<SourceReference> */
     public function sourcesFor(string $field): array
     {
-        $property = Str::camel($field);
-        if ($property === 'institutionName' && ! array_key_exists('institutionName', $this->fieldAvailability)) {
-            $property = 'districtName';
-        }
+        $property = $this->resolveFieldName(Str::camel($field));
         $this->availability($property);
 
         return $this->provenance->sourcesFor($property);
@@ -126,8 +130,9 @@ trait HasDataAvailability
 
     public function __get(string $property): mixed
     {
-        if ($property === 'institutionName' && ! array_key_exists('institutionName', $this->fieldAvailability) && property_exists($this, 'districtName') && array_key_exists('districtName', $this->fieldAvailability)) {
-            return $this->districtName;
+        $field = $this->resolveFieldName($property);
+        if ($field !== $property) {
+            return $this->{$field};
         }
         if (($this->fieldAvailability[$property] ?? null) !== DataAvailability::NotCollected) {
             throw new Error('Unknown or uninitialized property '.static::class.'::$'.$property.'.');
@@ -142,8 +147,9 @@ trait HasDataAvailability
 
     public function __isset(string $property): bool
     {
-        if ($property === 'institutionName' && ! array_key_exists('institutionName', $this->fieldAvailability) && property_exists($this, 'districtName') && array_key_exists('districtName', $this->fieldAvailability)) {
-            return isset($this->districtName);
+        $field = $this->resolveFieldName($property);
+        if ($field !== $property) {
+            return isset($this->{$field});
         }
         if (! array_key_exists($property, $this->fieldAvailability)) {
             throw new Error('Unknown data property '.static::class.'::$'.$property.'.');
