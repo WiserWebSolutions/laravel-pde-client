@@ -20,6 +20,8 @@ use WiserWebSolutions\PDEClient\Support\MetricMap;
  * breaks `total` down by PDE's own debt category labels for that year,
  * verbatim - see IndebtednessParser for why these aren't normalized across
  * years.
+ *
+ * @property-read string|null $institutionName
  */
 #[MapName(SnakeCaseMapper::class)]
 final class IndebtednessRecord extends Data

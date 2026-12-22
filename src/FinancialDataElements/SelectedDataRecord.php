@@ -19,6 +19,8 @@ use WiserWebSolutions\PDEClient\Support\DataProvenance;
  * `*Rank` field (statewide rank, 1 = highest), null wherever PDE didn't
  * publish one. `aidRatio` is frequently labeled for a different (often
  * later) school year than the rest of the row, per PDE's own convention.
+ *
+ * @property-read string|null $institutionName
  */
 #[MapName(SnakeCaseMapper::class)]
 final class SelectedDataRecord extends Data

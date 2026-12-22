@@ -2,6 +2,7 @@
 
 namespace WiserWebSolutions\PDEClient\FinancialData\Parsing;
 
+use WiserWebSolutions\PDEClient\Enums\InstitutionCategory;
 use WiserWebSolutions\PDEClient\Exceptions\PDEClientException;
 use WiserWebSolutions\PDEClient\FiscalYear;
 use WiserWebSolutions\PDEClient\Support\AmountAccumulator;
@@ -51,7 +52,7 @@ class AfrDetailWorkbookParser
         $rows = $this->reader->rows($path, $year->short());
 
         $header = null;
-        $aunIndex = $nameIndex = $countyIndex = null;
+        $aunIndex = $nameIndex = $countyIndex = $categoryIndex = null;
         $codeByColumn = [];
         $accountNames = [];
         $districts = [];
@@ -67,6 +68,8 @@ class AfrDetailWorkbookParser
 
                     if ($label === 'AUN') {
                         $aunIndex = $index;
+                    } elseif (in_array($label, ['Cat', 'Ctg', 'Ctgy', 'InstCat'], true)) {
+                        $categoryIndex = $index;
                     } elseif ($label === 'LEA Name' || $label === 'School District') {
                         $nameIndex = $index;
                     } elseif ($label === 'County') {
@@ -96,6 +99,10 @@ class AfrDetailWorkbookParser
                 'name' => $nameIndex !== null ? (trim((string) ($row[$nameIndex] ?? '')) ?: null) : null,
                 'county' => $countyIndex !== null ? (trim((string) ($row[$countyIndex] ?? '')) ?: null) : null,
             ];
+
+            if ($categoryIndex !== null) {
+                $districts[$aun]['institution_category'] = InstitutionCategory::code($row[$categoryIndex] ?? null);
+            }
 
             foreach ($codeByColumn as $index => $code) {
                 $value = $row[$index] ?? null;

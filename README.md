@@ -16,13 +16,13 @@ Laravel discovers the provider and PDE facade. PHP 8.2+ and Laravel 10–13 APIs
 ```php
 use WiserWebSolutions\PDEClient\Facades\PDE;
 
-$summaries = PDE::district('124157203')->year('2024-2025')
+$summaries = PDE::institution('124157203')->year('2024-2025')
     ->financials()->budget()->revenues()->get();
 
-$enrollment = PDE::district('124157203')->year('2024-2025')
+$enrollment = PDE::institution('124157203')->year('2024-2025')
     ->enrollments()->sole();
 
-$results = PDE::district('124157203')->year('2024-2025')
+$results = PDE::institution('124157203')->year('2024-2025')
     ->assessments()->pssa()->allStudents()->get();
 ```
 
@@ -32,10 +32,26 @@ Historical fields known to be omitted from a report throw on access by default. 
 
 Every record and year summary includes public PDE source citations in `provenance`. Use `$record->sourcesFor('budget')`, for example, to find the listing page and exact workbook supporting that field. Combined results distinguish their input datasets. Numeric methods also have sourced variants such as `totalWithSources()` and `varianceWithSources()`. See [public source citations](docs/sources.md).
 
+## Institutions
+
+Use `PDE::institution($aun)` with a nine-digit administrative unit number. The financial records and year summary expose `institutionName` and the two-digit `institutionCategory` from the report. The legacy `district()` selector and `district_name` serialization remain supported.
+
+| InstCat | Selector |
+| --- | --- |
+| 01 | `PDE::schoolDistrict($aun)` |
+| 02 | `PDE::intermediateUnit($aun)` |
+| 03 | `PDE::careerAndTechnicalCenter($aun)` |
+| 04 | `PDE::charterSchool($aun)`, including cyber charters |
+| 06 | `PDE::specialProgramJointure($aun)` |
+
+Financial queries reject conflicting published categories. Unrecognized two-digit codes remain available through `institution()`. For statewide imports, `FinancialWorkbook::institutions()` streams each raw budget sheet by AUN and `YearTable::institutions($category)` filters parsed accounts by institution type.
+
+Use `PDE::intermediateUnit('124000000')->year(2024)->financials()->actual()->get()` for IU general fund actuals. The full annual files on [PDE’s AFR page](https://www.pa.gov/agencies/education/programs-and-services/schools/grants-and-funding/school-finances/financial-data/summary-of-annual-financial-report-data/afr-data-detailed) cover fewer years than the multi-year reports. IU budget revenue comes from the program worksheet when available. IU actuals include Fund 10 only and exclude special revenue and other funds.
+
 ## Compare budgets and actuals
 
 ```php
-$financials = PDE::district('124157203')->year('2019-2020')->financials()
+$financials = PDE::institution('124157203')->year('2019-2020')->financials()
     ->budgetAndActual()->revenues()->account('6111')->sole();
 
 $account = $financials->accounts->sole();

@@ -2,12 +2,12 @@
 
 [Documentation index](index.md)
 
-Start with PDE::query() or PDE::district(). Select a category and then an endpoint. Context applies before or after choosing the endpoint and flows into sibling queries.
+Start with PDE::query() or PDE::institution(). Select a category and then an endpoint. Context applies before or after choosing the endpoint and flows into sibling queries.
 
 ```php
 use WiserWebSolutions\PDEClient\Facades\PDE;
 
-$query = PDE::district('124157203')->year('2024-2025')->financials()->budget()->revenues();
+$query = PDE::institution('124157203')->year('2024-2025')->financials()->budget()->revenues();
 $summaries = $query->get(); // always a Laravel Collection
 $first = $query->first(); // DTO or null
 $only = $query->sole(); // DTO; requires exactly one matching result
@@ -37,11 +37,11 @@ use WiserWebSolutions\PDEClient\Enums\Measure;
 use WiserWebSolutions\PDEClient\Enums\FinancialCategory;
 use WiserWebSolutions\PDEClient\Enums\EnrollmentMetric;
 
-$revenues = PDE::district('124157203')->year(2024)->financials()
+$revenues = PDE::institution('124157203')->year(2024)->financials()
     ->total(Measure::Budget, FinancialCategory::Revenue);
-$enrollment = PDE::district('124157203')->year(2024)->enrollments()
+$enrollment = PDE::institution('124157203')->year(2024)->enrollments()
     ->total(EnrollmentMetric::Enrollment);
-$learners = PDE::district('124157203')->year(2024)->enrollments()
+$learners = PDE::institution('124157203')->year(2024)->enrollments()
     ->total(EnrollmentMetric::EnglishLearners);
 ```
 

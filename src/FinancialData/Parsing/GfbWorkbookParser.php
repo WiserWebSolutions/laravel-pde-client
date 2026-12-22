@@ -2,6 +2,7 @@
 
 namespace WiserWebSolutions\PDEClient\FinancialData\Parsing;
 
+use WiserWebSolutions\PDEClient\Enums\InstitutionCategory;
 use WiserWebSolutions\PDEClient\Exceptions\PDEClientException;
 use WiserWebSolutions\PDEClient\Support\AmountAccumulator;
 use WiserWebSolutions\PDEClient\Support\DataProvenance;
@@ -72,7 +73,7 @@ class GfbWorkbookParser
         $rows = $this->reader->rows($path, $sheetName);
 
         $header = null;
-        $aunIndex = $nameIndex = $countyIndex = null;
+        $aunIndex = $nameIndex = $countyIndex = $categoryIndex = null;
         $codeByColumn = [];
         $districts = [];
         $amounts = [];
@@ -87,6 +88,7 @@ class GfbWorkbookParser
 
                     match ($label) {
                         'AUN' => $aunIndex = $index,
+                        'InstCat' => $categoryIndex = $index,
                         'InstName' => $nameIndex = $index,
                         'CountyName' => $countyIndex = $index,
                         default => ($code = $headerToCode($label)) !== null
@@ -110,10 +112,15 @@ class GfbWorkbookParser
                 continue;
             }
 
-            $districts[$aun] = [
+            $key = str_starts_with($aun, '0') ? $aun : (int) $aun;
+            $districts[$key] = [
                 'name' => $nameIndex !== null ? (trim((string) ($row[$nameIndex] ?? '')) ?: null) : null,
                 'county' => $countyIndex !== null ? (trim((string) ($row[$countyIndex] ?? '')) ?: null) : null,
             ];
+
+            if ($categoryIndex !== null) {
+                $districts[$key]['institution_category'] = InstitutionCategory::code($row[$categoryIndex] ?? null);
+            }
 
             foreach ($codeByColumn as $index => $code) {
                 $value = $row[$index] ?? null;
@@ -124,6 +131,19 @@ class GfbWorkbookParser
 
         if ($header === null) {
             throw new PDEClientException("GFB workbook [{$path}] has no required header row.");
+        }
+
+        if ($candidateSheets === self::REVENUE_SHEETS && in_array('IURev_Prog', $available, true)) {
+            foreach ((new FinancialWorkbook($path, $this->reader))->intermediateUnitRevenues() as $aun => $codes) {
+                if (($districts[$aun]['institution_category'] ?? null) !== InstitutionCategory::IntermediateUnit->value) {
+                    throw new PDEClientException("IU $aun missing from GFB revenues.");
+                }
+                foreach ($codes as $code => $cents) {
+                    $amounts[$aun][$code] = $cents / 100;
+                    unset($availability[$aun][$code]);
+                    $codeByColumn[] = (string) $code;
+                }
+            }
         }
 
         // GFB headers are bare codes with no human label; account names come

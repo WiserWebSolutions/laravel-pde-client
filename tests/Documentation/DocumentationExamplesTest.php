@@ -22,7 +22,7 @@ class DocumentationExamplesTest extends TestCase
     {
         Http::preventStrayRequests();
         DocumentationFixtures::register($this->app);
-        $query = PDE::district('124157203')->year('2024-2025')->financials()->budgetAndActual()->revenues()->account('6111');
+        $query = PDE::institution('124157203')->year('2024-2025')->financials()->budgetAndActual()->revenues()->account('6111');
         $results = $query->get();
         $this->assertInstanceOf(Collection::class, $results);
         $result = $results->sole();
@@ -38,12 +38,12 @@ class DocumentationExamplesTest extends TestCase
         $this->assertSame($result->toArray(), $query->sole()->toArray());
         $this->assertInstanceOf(LazyCollection::class, $query->records());
         $this->assertSame($account->toArray(), $query->records()->sole()->toArray());
-        $default = PDE::district('124157203')->year('2024-2025')->financials()->revenues()->account('6111')->sole();
+        $default = PDE::institution('124157203')->year('2024-2025')->financials()->revenues()->account('6111')->sole();
         $this->assertSame($result->toArray(), $default->toArray());
         $expected = json_decode(file_get_contents(__DIR__.'/../Fixtures/documentation/financial-comparison.json'), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame($expected, json_decode($result->toJson(), true, flags: JSON_THROW_ON_ERROR));
         $page = str_replace("\r\n", "\n", file_get_contents(__DIR__.'/../../docs/financial-comparisons.md'));
-        $this->assertStringContainsString("PDE::district('124157203')->year('2024-2025')->financials()->budgetAndActual()->revenues()->account('6111')", $page);
+        $this->assertStringContainsString("PDE::institution('124157203')->year('2024-2025')->financials()->budgetAndActual()->revenues()->account('6111')", $page);
         $this->assertStringContainsString(json_encode($expected, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), $page);
     }
 

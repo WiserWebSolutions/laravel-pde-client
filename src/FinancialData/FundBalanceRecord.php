@@ -16,6 +16,8 @@ use WiserWebSolutions\PDEClient\Support\SourcedValue;
  * 0830/0840/0850, from the AFR) for one fiscal year - not to be confused
  * with FinancialQuery::fundBalances(), which covers the GFB's *beginning*-
  * of-year budgeted 08xx codes from an entirely different workbook.
+ *
+ * @property-read string|null $institutionName
  */
 #[MapName(SnakeCaseMapper::class)]
 final class FundBalanceRecord extends Data

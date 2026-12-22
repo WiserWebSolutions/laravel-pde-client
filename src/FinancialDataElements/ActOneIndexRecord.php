@@ -18,6 +18,8 @@ use WiserWebSolutions\PDEClient\Support\DataProvenance;
  * index x (0.75 + aid ratio) for districts above a 0.4000 aid ratio) - the
  * statewide base index itself isn't modeled here, since it has no district
  * dimension to query by (see ActOneIndexParser).
+ *
+ * @property-read string|null $institutionName
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ActOneIndexRecord extends Data

@@ -6,7 +6,7 @@ use WiserWebSolutions\PDEClient\Exceptions\PDEClientException;
 
 final class WorkbookFingerprint
 {
-    public const PARSER_VERSION = 4;
+    public const PARSER_VERSION = 5;
 
     public static function forPaths(string|array $paths): string
     {

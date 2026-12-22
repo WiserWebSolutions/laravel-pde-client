@@ -4,12 +4,12 @@
 
 ## Access
 
-Pass a district and a year explicitly for reproducible results. Without year(), the newest available year is selected; allYears() returns chronological history.
+Pass an institution and a year explicitly for reproducible results. Without year(), the newest available year is selected; allYears() returns chronological history.
 
 ```php
 use WiserWebSolutions\PDEClient\Facades\PDE;
 
-$query = PDE::district('124157203')->year('2024-2025')->financials()->budget()->revenues()->account('6111');
+$query = PDE::institution('124157203')->year('2024-2025')->financials()->budget()->revenues()->account('6111');
 $results = $query->get(); // Collection<FinancialYearSummary>
 $result = $results->sole();
 $value = $result->accounts->sole()->budget; // 1000
@@ -30,7 +30,9 @@ These values are synthetic fixtures, not statistics for the named AUN. The compl
 ```json
 {
     "aun": "124157203",
+    "institution_name": "Fixture District",
     "district_name": "Fixture District",
+    "institution_category": null,
     "county": "Fixture County",
     "fiscal_year": "2024-2025",
     "fund_balance": null,
@@ -41,7 +43,9 @@ These values are synthetic fixtures, not statistics for the named AUN. The compl
     "accounts": [
         {
             "aun": "124157203",
+            "institution_name": "Fixture District",
             "district_name": "Fixture District",
+            "institution_category": null,
             "county": "Fixture County",
             "fiscal_year": "2024-2025",
             "category": "revenue",
@@ -84,9 +88,13 @@ These values are synthetic fixtures, not statistics for the named AUN. The compl
                     "aun": [
                         "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
                     ],
+                    "institution_name": [
+                        "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
+                    ],
                     "district_name": [
                         "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
                     ],
+                    "institution_category": [],
                     "county": [
                         "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
                     ],
@@ -129,9 +137,13 @@ These values are synthetic fixtures, not statistics for the named AUN. The compl
             "aun": [
                 "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
             ],
+            "institution_name": [
+                "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
+            ],
             "district_name": [
                 "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
             ],
+            "institution_category": [],
             "county": [
                 "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
             ],
@@ -159,7 +171,8 @@ Source citations are included in `provenance`. Use `sourcesFor()` to inspect an 
 PHP uses camelCase; the serialized payload uses snake_case. Nullable fields retain a reason available through availability()/hasData().
 
 - `aun` → `aun` (`string`): Nine-digit administrative unit identifier, stored as a string.
-- `districtName` → `district_name` (`string|null`): Published district/LEA name.
+- `institutionName` and `institutionCategory` identify the reporting institution and its PDE InstCat code.
+- `districtName` → `district_name` (`string|null`): Legacy alias of institutionName.
 - `county` → `county` (`string|null`): Published county label.
 - `fiscalYear` → `fiscal_year` (`string`): Canonical fiscal year, YYYY-YYYY.
 - `fundBalance` → `fund_balance` (`FundBalanceRecord|null`): Optional nested FundBalanceRecord.
@@ -172,7 +185,8 @@ PHP uses camelCase; the serialized payload uses snake_case. Nullable fields reta
 Nested `FinancialRecord` fields:
 
 - `aun` → `aun`: Nine-digit administrative unit identifier, stored as a string.
-- `districtName` → `district_name`: Published district/LEA name.
+- `institutionName` and `institutionCategory` identify the reporting institution and its PDE InstCat code.
+- `districtName` → `district_name`: Legacy alias of institutionName.
 - `county` → `county`: Published county; a tax-rate record can represent one of several counties.
 - `fiscalYear` → `fiscal_year`: Canonical fiscal year, YYYY-YYYY.
 - `category` → `category`: FinancialCategory enum; JSON contains revenue, expenditure, or fund_balance.

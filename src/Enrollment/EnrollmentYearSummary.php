@@ -36,6 +36,7 @@ use WiserWebSolutions\PDEClient\Support\DataProvenance;
  * for drill-down into the per-grade detail the totals were summed from.
  *
  * @property Collection<int, EnrollmentRecord> $grades
+ * @property-read string|null $institutionName
  */
 #[MapName(SnakeCaseMapper::class)]
 final class EnrollmentYearSummary extends Data

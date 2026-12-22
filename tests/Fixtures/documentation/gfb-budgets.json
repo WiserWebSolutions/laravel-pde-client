@@ -1,6 +1,8 @@
 {
     "aun": "124157203",
+    "institution_name": "Fixture District",
     "district_name": "Fixture District",
+    "institution_category": null,
     "county": "Fixture County",
     "fiscal_year": "2024-2025",
     "fund_balance": null,
@@ -11,7 +13,9 @@
     "accounts": [
         {
             "aun": "124157203",
+            "institution_name": "Fixture District",
             "district_name": "Fixture District",
+            "institution_category": null,
             "county": "Fixture County",
             "fiscal_year": "2024-2025",
             "category": "revenue",
@@ -54,9 +58,13 @@
                     "aun": [
                         "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
                     ],
+                    "institution_name": [
+                        "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
+                    ],
                     "district_name": [
                         "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
                     ],
+                    "institution_category": [],
                     "county": [
                         "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
                     ],
@@ -99,9 +107,13 @@
             "aun": [
                 "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
             ],
+            "institution_name": [
+                "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
+            ],
             "district_name": [
                 "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
             ],
+            "institution_category": [],
             "county": [
                 "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
             ],

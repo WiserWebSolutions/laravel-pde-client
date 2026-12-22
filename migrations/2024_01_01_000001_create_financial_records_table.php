@@ -16,7 +16,9 @@ return new class extends Migration
         Schema::create('financial_records', function (Blueprint $table) {
             $table->id();
             $table->string('aun', 9);
+            $table->string('institution_name')->nullable();
             $table->string('district_name')->nullable();
+            $table->string('institution_category', 2)->nullable();
             $table->string('county')->nullable();
             $table->string('fiscal_year', 9);
             $table->string('category', 50);

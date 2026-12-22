@@ -9,7 +9,7 @@ Use budgetAndActual() to load GFB budgets and AFR actuals together. Matching acc
 ```php
 use WiserWebSolutions\PDEClient\Facades\PDE;
 
-$query = PDE::district('124157203')->year('2024-2025')->financials()->budgetAndActual()->revenues()->account('6111');
+$query = PDE::institution('124157203')->year('2024-2025')->financials()->budgetAndActual()->revenues()->account('6111');
 $results = $query->get(); // Collection<FinancialYearSummary>
 $result = $results->sole(); // One district/year object
 $account = $result->accounts->sole(); // One selected FinancialRecord
@@ -35,7 +35,9 @@ These are synthetic fixture values, not statistics for the named AUN. Documentat
 ```json
 {
     "aun": "124157203",
+    "institution_name": "Fixture District",
     "district_name": "Fixture District",
+    "institution_category": null,
     "county": "Fixture County",
     "fiscal_year": "2024-2025",
     "fund_balance": null,
@@ -46,7 +48,9 @@ These are synthetic fixture values, not statistics for the named AUN. Documentat
     "accounts": [
         {
             "aun": "124157203",
+            "institution_name": "Fixture District",
             "district_name": "Fixture District",
+            "institution_category": null,
             "county": "Fixture County",
             "fiscal_year": "2024-2025",
             "category": "revenue",
@@ -101,9 +105,13 @@ These are synthetic fixture values, not statistics for the named AUN. Documentat
                     "aun": [
                         "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
                     ],
+                    "institution_name": [
+                        "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
+                    ],
                     "district_name": [
                         "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
                     ],
+                    "institution_category": [],
                     "county": [
                         "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
                     ],
@@ -157,9 +165,13 @@ These are synthetic fixture values, not statistics for the named AUN. Documentat
             "aun": [
                 "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
             ],
+            "institution_name": [
+                "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
+            ],
             "district_name": [
                 "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
             ],
+            "institution_category": [],
             "county": [
                 "cbabe049705894bc1e991279dc38ebf78130c6e7f790359d55a8bda357bfd982"
             ],

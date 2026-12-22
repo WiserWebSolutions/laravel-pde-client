@@ -12,24 +12,24 @@ use WiserWebSolutions\PDEClient\FinancialData\FinancialQuery;
 use WiserWebSolutions\PDEClient\Personnel\PersonnelQuery;
 
 /**
- * Shared district/year context ahead of picking a category - PDE::district()
+ * Shared institution/year context ahead of picking a category - PDE::institution()
  * and PDE::query() both start here. ->financials(), ->enrollments(),
  * ->assessments(), ->personnel(), and ->community() branch into the five
- * dataset categories, each seeded with whatever district/year was already
+ * dataset categories, each seeded with whatever institution/year was already
  * set. Every category beyond its primary dataset is reached through a
  * sub-method on that category's query (e.g. financials()->fundBalance()) -
  * see each category's own docblock for its full list.
  *
- *     PDE::district('101260303')->year('2024-2025')->financials()->budget()->revenues();
- *     PDE::district('101260303')->enrollments()->withProjections();
- *     PDE::district('101260303')->assessments()->pssa()->allStudents();
- *     PDE::district('101260303')->enrollments()->averageDailyMembership()->sole();
- *     PDE::district('101260303')->financials()->fundBalance()->get();
- *     PDE::district('101260303')->assessments()->graduation()->get();
+ *     PDE::institution('101260303')->year('2024-2025')->financials()->budget()->revenues();
+ *     PDE::institution('101260303')->enrollments()->withProjections();
+ *     PDE::institution('101260303')->assessments()->pssa()->allStudents();
+ *     PDE::institution('101260303')->enrollments()->averageDailyMembership()->sole();
+ *     PDE::institution('101260303')->financials()->fundBalance()->get();
+ *     PDE::institution('101260303')->assessments()->graduation()->get();
  *
- * district()/year() also exist directly on every dataset query (they all
+ * institution()/year() also exist directly on every dataset query (they all
  * implement AcceptsQueryContext), so picking the category first works too:
- * PDE::query()->financials()->district('101260303')->year('2024-25').
+ * PDE::query()->financials()->institution('101260303')->year('2024-25').
  */
 class PendingQuery
 {

@@ -2,6 +2,7 @@
 
 namespace WiserWebSolutions\PDEClient\FinancialData;
 
+use WiserWebSolutions\PDEClient\Exceptions\DataSetNotFoundException;
 use WiserWebSolutions\PDEClient\Exceptions\PDEClientException;
 use WiserWebSolutions\PDEClient\FiscalYear;
 use WiserWebSolutions\PDEClient\RemoteFile;
@@ -53,6 +54,32 @@ class DataFileLocator
         usort($years, fn (FiscalYear $a, FiscalYear $b) => $b->startYear <=> $a->startYear);
 
         return $years;
+    }
+
+    /** @return array<int,RemoteFile> */
+    public function fullAfrFiles(): array
+    {
+        $files = [];
+        foreach ($this->afr->get() as $file) {
+            if (preg_match('/^(\d{4}-\d{2,4})\s+AFR\s+data\b/i', trim($file->label), $match)) {
+                $start = FiscalYear::parse($match[1])->startYear;
+                if (isset($files[$start])) {
+                    throw new PDEClientException("Duplicate full AFR for $start.");
+                }
+                $files[$start] = $file;
+            }
+        }
+        krsort($files);
+
+        return $files;
+    }
+
+    public function fullAfrWorkbookPath(FiscalYear $year): string
+    {
+        $file = $this->fullAfrFiles()[$year->startYear]
+            ?? throw DataSetNotFoundException::noneMatched('full AFR for '.$year->long());
+
+        return $this->store->ensureLocal($file, config('pde-client.financial_data.afr.download_directory', 'pde-client/afr'));
     }
 
     public function gfbWorkbookPath(FiscalYear $year): string

@@ -4,12 +4,12 @@
 
 ## Access
 
-Pass a district and a year explicitly for reproducible results. Without year(), the newest available year is selected; allYears() returns chronological history.
+Pass an institution and a year explicitly for reproducible results. Without year(), the newest available year is selected; allYears() returns chronological history.
 
 ```php
 use WiserWebSolutions\PDEClient\Facades\PDE;
 
-$query = PDE::district('124157203')->year('2024-2025')->assessments()->graduation()->dropouts();
+$query = PDE::institution('124157203')->year('2024-2025')->assessments()->graduation()->dropouts();
 $results = $query->get(); // Collection<DropoutRecord>
 $result = $results->sole();
 $value = $result->rate; // 0.03

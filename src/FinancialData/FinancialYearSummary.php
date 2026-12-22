@@ -44,7 +44,11 @@ final class FinancialYearSummary extends Data
 
     public readonly string $aun;
 
+    public readonly ?string $institutionName;
+
     public readonly ?string $districtName;
+
+    public readonly ?string $institutionCategory;
 
     public readonly ?string $county;
 
@@ -80,14 +84,24 @@ final class FinancialYearSummary extends Data
         Collection $accounts,
         ?AvailabilityMetadata $availability = null,
         ?DataProvenance $provenance = null,
+        ?string $institutionCategory = null,
+        ?string $institutionName = null,
     ) {
-        $values = compact('aun', 'districtName', 'county', 'fiscalYear', 'fundBalance', 'indebtedness', 'realEstateTaxRates', 'selectedData', 'actOneIndex', 'accounts');
+        $institutionName ??= $districtName;
+        $districtName ??= $institutionName;
+        if ($institutionName !== $districtName) {
+            throw new \InvalidArgumentException('Conflicting institution names.');
+        }
+        $values = compact('aun', 'institutionName', 'districtName', 'institutionCategory', 'county', 'fiscalYear', 'fundBalance', 'indebtedness', 'realEstateTaxRates', 'selectedData', 'actOneIndex', 'accounts');
         $this->provenance = DataProvenance::forValues($values, $provenance ?? $availability?->provenance);
         $this->initializeData($values, $availability);
         $this->aun = $aun;
+        $this->institutionCategory = $institutionCategory;
         if ($this->availability('districtName') === DataAvailability::NotCollected) {
             $this->markUnavailable('districtName');
+            $this->markUnavailable('institutionName');
         } else {
+            $this->institutionName = $institutionName;
             $this->districtName = $districtName;
         }
         if ($this->availability('county') === DataAvailability::NotCollected) {

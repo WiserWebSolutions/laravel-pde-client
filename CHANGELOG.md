@@ -1,6 +1,11 @@
 # Changelog
 
-## v5.2.0 � 2026-10-15
+## v5.3.0 — 2026-12-22
+
+- Select institutions by AUN or named InstCat helper and retain compatibility with district queries. Financial records now include institution category, name access and provenance.
+- Read statewide account detail, IU program budgets and full annual reports for intermediate unit general fund actuals. Refresh cached data to include categories.
+
+## v5.2.0 — 2026-10-15
 
 - Include public PDE listing and file citations on every parsed record and year summary, with per-field references through combined datasets, derived values, cache round trips, and JSON hydration.
 - Add safe sourcesFor() inspection, sourced totals/amounts/variance, and discovery page URLs on RemoteFile.

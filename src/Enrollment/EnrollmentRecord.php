@@ -31,6 +31,8 @@ use WiserWebSolutions\PDEClient\Support\MetricMap;
  * map keeps the raw published columns summed into its matching count (e.g. a
  * kindergarten record's subCounts might be ['K5A' => 8, 'K5F' => 120]) for
  * callers that need the AM/PM/full-day breakdown PDE actually reports.
+ *
+ * @property-read string|null $institutionName
  */
 #[MapName(SnakeCaseMapper::class)]
 final class EnrollmentRecord extends Data

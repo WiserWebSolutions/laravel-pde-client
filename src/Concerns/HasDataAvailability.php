@@ -27,6 +27,26 @@ trait HasDataAvailability
 
     private MissingDataBehavior $missingDataBehavior;
 
+    /**
+     * Laravel Data 4.24 initializes otherwise uninitialized readonly fields
+     * after construction. Reapply the constructor's missing-field guards
+     * when hydrating a record with explicit noncollection metadata.
+     */
+    public static function from(mixed ...$payloads): static
+    {
+        $record = parent::from(...$payloads);
+        if (! in_array(DataAvailability::NotCollected, $record->fieldAvailability, true)) {
+            return $record;
+        }
+
+        $values = [];
+        foreach ($record->fieldAvailability as $name => $state) {
+            $values[$name] = $state === DataAvailability::NotCollected ? null : $record->{$name};
+        }
+
+        return new static(...($values + ['availability' => $record->availabilityMetadata, 'provenance' => $record->provenance]));
+    }
+
     /** Called in the declaring DTO's scope, before readonly initialization. */
     private function initializeData(array $values, ?AvailabilityMetadata $availability = null): void
     {
@@ -73,6 +93,10 @@ trait HasDataAvailability
 
     public function availability(string $property): DataAvailability
     {
+        if ($property === 'institutionName' && ! array_key_exists('institutionName', $this->fieldAvailability)) {
+            $property = 'districtName';
+        }
+
         return $this->fieldAvailability[$property]
             ?? throw new InvalidArgumentException('Unknown data property ['.$property.'] on '.static::class.'.');
     }
@@ -92,6 +116,9 @@ trait HasDataAvailability
     public function sourcesFor(string $field): array
     {
         $property = Str::camel($field);
+        if ($property === 'institutionName' && ! array_key_exists('institutionName', $this->fieldAvailability)) {
+            $property = 'districtName';
+        }
         $this->availability($property);
 
         return $this->provenance->sourcesFor($property);
@@ -99,6 +126,9 @@ trait HasDataAvailability
 
     public function __get(string $property): mixed
     {
+        if ($property === 'institutionName' && ! array_key_exists('institutionName', $this->fieldAvailability) && property_exists($this, 'districtName') && array_key_exists('districtName', $this->fieldAvailability)) {
+            return $this->districtName;
+        }
         if (($this->fieldAvailability[$property] ?? null) !== DataAvailability::NotCollected) {
             throw new Error('Unknown or uninitialized property '.static::class.'::$'.$property.'.');
         }
@@ -112,6 +142,9 @@ trait HasDataAvailability
 
     public function __isset(string $property): bool
     {
+        if ($property === 'institutionName' && ! array_key_exists('institutionName', $this->fieldAvailability) && property_exists($this, 'districtName') && array_key_exists('districtName', $this->fieldAvailability)) {
+            return isset($this->districtName);
+        }
         if (! array_key_exists($property, $this->fieldAvailability)) {
             throw new Error('Unknown data property '.static::class.'::$'.$property.'.');
         }

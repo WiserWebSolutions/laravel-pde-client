@@ -17,6 +17,8 @@ use WiserWebSolutions\PDEClient\Support\DataProvenance;
  * denominator for `percentEconomicallyDisadvantaged` - it may differ
  * slightly from the public enrollment dataset's own total, since the two
  * are sourced from different PDE reports.
+ *
+ * @property-read string|null $institutionName
  */
 #[MapName(SnakeCaseMapper::class)]
 final class EconomicallyDisadvantagedRecord extends Data

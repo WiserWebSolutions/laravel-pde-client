@@ -2,8 +2,10 @@
 
 namespace WiserWebSolutions\PDEClient\Tests\FinancialData\Parsing;
 
+use WiserWebSolutions\PDEClient\Enums\InstitutionCategory;
 use WiserWebSolutions\PDEClient\Exceptions\PDEClientException;
 use WiserWebSolutions\PDEClient\FinancialData\Parsing\AfrDetailWorkbookParser;
+use WiserWebSolutions\PDEClient\FinancialData\Parsing\YearTable;
 use WiserWebSolutions\PDEClient\FiscalYear;
 use WiserWebSolutions\PDEClient\Support\SpreadsheetReader;
 use WiserWebSolutions\PDEClient\Tests\Support\BuildsFixtureWorkbook;
@@ -42,6 +44,19 @@ class AfrDetailWorkbookParserTest extends TestCase
         // The un-coded "Total Expenditures" column must never leak in as its own amount.
         $this->assertArrayNotHasKey('Total Expenditures', $table->amounts['124157203']);
         $this->assertSame('Current Real Estate Taxes', $table->accountNames['6111']);
+    }
+
+    public function test_numeric_afr_categories_survive_cache_round_trips_and_filter_the_roster(): void
+    {
+        $path = $this->xlsxFixture(['2024-25' => [
+            ['Ctgy', 'AUN', 'LEA Name', 'Tuition 1110'],
+            [4, 124150002, 'Example CS', 10],
+            [3, 124151607, 'Example CTC', 30],
+        ]]);
+        $table = (new AfrDetailWorkbookParser(new SpreadsheetReader))->parseYear($path, FiscalYear::parse(2024));
+        $cached = YearTable::fromArray($table->toArray());
+        $this->assertSame([124150002], array_keys($cached->institutions(InstitutionCategory::CharterSchool)));
+        $this->assertSame('03', $cached->institutions[124151607]['institution_category']);
     }
 
     public function test_accepts_school_district_as_the_name_column_label(): void

@@ -20,6 +20,8 @@ use WiserWebSolutions\PDEClient\Support\MetricMap;
  * "WADM Elementary") - these categories are ADM-specific and don't line up
  * with Enrollment's PK/K/1-12 grade scale, so they're kept raw rather than
  * normalized.
+ *
+ * @property-read string|null $institutionName
  */
 #[MapName(SnakeCaseMapper::class)]
 final class AdmRecord extends Data

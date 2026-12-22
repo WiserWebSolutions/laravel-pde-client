@@ -20,6 +20,8 @@ use WiserWebSolutions\PDEClient\Support\DataProvenance;
  * suppressed them (student populations under 11). `grade` is the tested
  * grade as published: '3'-'8' for PSSA, '11' for Keystone, plus a 'Total'
  * row per subject/group aggregating all tested grades.
+ *
+ * @property-read string|null $institutionName
  */
 #[MapName(SnakeCaseMapper::class)]
 final class AssessmentRecord extends Data

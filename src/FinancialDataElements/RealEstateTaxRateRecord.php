@@ -16,6 +16,8 @@ use WiserWebSolutions\PDEClient\Support\DataProvenance;
  * further split the rate by assessment type - both are distinguished only by
  * `notes` (PDE's own free-text "Municipality / Other Info" column), which is
  * null for the common single-rate-per-county case.
+ *
+ * @property-read string|null $institutionName
  */
 #[MapName(SnakeCaseMapper::class)]
 final class RealEstateTaxRateRecord extends Data

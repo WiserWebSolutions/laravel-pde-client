@@ -7,6 +7,7 @@ use WiserWebSolutions\PDEClient\AgentData\SourceReference as AgentSourceReferenc
 use WiserWebSolutions\PDEClient\Enums\FinancialCategory;
 use WiserWebSolutions\PDEClient\Exceptions\DataSetNotFoundException;
 use WiserWebSolutions\PDEClient\FinancialData\Parsing\AfrDetailWorkbookParser;
+use WiserWebSolutions\PDEClient\FinancialData\Parsing\FullAfrWorkbookParser;
 use WiserWebSolutions\PDEClient\FinancialData\Parsing\FundBalanceParser;
 use WiserWebSolutions\PDEClient\FinancialData\Parsing\GfbWorkbookParser;
 use WiserWebSolutions\PDEClient\FinancialData\Parsing\IndebtednessParser;
@@ -38,6 +39,8 @@ class FinancialDataRepository
     /** @var array<string, YearTable> per-request memo on top of the Laravel cache */
     private array $memo = [];
 
+    private array $units = [];
+
     public function __construct(
         private readonly DataFileLocator $locator,
         private readonly GfbWorkbookParser $gfbParser,
@@ -45,6 +48,7 @@ class FinancialDataRepository
         private readonly FundBalanceParser $fundBalanceParser,
         private readonly IndebtednessParser $indebtednessParser,
         private readonly Cache $cache,
+        private readonly FullAfrWorkbookParser $fullAfr = new FullAfrWorkbookParser,
     ) {}
 
     /**
@@ -86,6 +90,23 @@ class FinancialDataRepository
         ));
     }
 
+    /** @return list<FiscalYear> */
+    public function availableIntermediateUnitYears(): array
+    {
+        return array_map(FiscalYear::parse(...), array_keys($this->locator->fullAfrFiles()));
+    }
+
+    public function intermediateUnitActuals(FiscalYear $year, FinancialCategory $category): YearTable
+    {
+        $path = $this->locator->fullAfrWorkbookPath($year);
+        $key = 'pde-client:iu:v'.WorkbookFingerprint::PARSER_VERSION.':'.WorkbookFingerprint::forPaths($path).':'.$year->long();
+        $load = fn (): array => $this->fullAfr->intermediateUnits($path, $year);
+        $ttl = (int) config('pde-client.parsed_cache_ttl', 86400);
+        $this->units[$key] ??= $ttl > 0 ? $this->cache->remember($key, $ttl, $load) : $load();
+
+        return $this->fullAfr->table($path, $this->units[$key], $category)->withSources(AgentSourceReference::forPaths([$path]));
+    }
+
     public function budgetRevenues(FiscalYear $year): YearTable
     {
         $path = $this->locator->gfbWorkbookPath($year);
@@ -125,7 +146,13 @@ class FinancialDataRepository
                     }
                 }
 
-                $districts += $table->districts;
+                $districts += $table->institutions;
+                foreach ($table->institutions as $aun => $institution) {
+                    if (isset($institution['institution_category']) && ! isset($districts[$aun]['institution_category'])) {
+                        $districts[$aun]['institution_category'] = $institution['institution_category'];
+                        $districtSources[$aun] = array_map(fn (SourceReference $source) => $source->id, $table->sourcesForDistrict((string) $aun));
+                    }
+                }
                 $names += $table->accountNames;
                 $sources[] = $table->source;
                 foreach ($table->availability as $aun => $states) {

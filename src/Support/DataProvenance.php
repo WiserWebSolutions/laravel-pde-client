@@ -117,7 +117,7 @@ final class DataProvenance extends Data
                     continue;
                 }
                 array_push($sources, ...$child->provenance->sources);
-                foreach (['aun', 'districtName', 'county', 'leaType', 'fiscalYear', 'schoolYear'] as $identity) {
+                foreach (['aun', 'institutionName', 'districtName', 'institutionCategory', 'county', 'leaType', 'fiscalYear', 'schoolYear'] as $identity) {
                     if (array_key_exists($identity, $values) && property_exists($child, $identity)
                         && $result->sourcesFor($identity) === []) {
                         $result = $result->withField($identity, $child->sourcesFor($identity));

@@ -2,6 +2,7 @@
 
 namespace WiserWebSolutions\PDEClient\FinancialData\Parsing;
 
+use WiserWebSolutions\PDEClient\Enums\InstitutionCategory;
 use WiserWebSolutions\PDEClient\Support\DataProvenance;
 use WiserWebSolutions\PDEClient\Support\SourceReference;
 
@@ -14,8 +15,17 @@ use WiserWebSolutions\PDEClient\Support\SourceReference;
  */
 final class YearTable
 {
+    public readonly array $institutions;
+
+    /** @return array<array-key, array> */
+    public function institutions(?InstitutionCategory $category = null): array
+    {
+        return $category === null ? $this->institutions : array_filter($this->institutions,
+            static fn (array $row): bool => ($row['institution_category'] ?? null) === $category->value);
+    }
+
     /**
-     * @param  array<array-key, array{name: ?string, county: ?string, lea_type?: ?string}>  $districts  keyed by AUN
+     * @param  array<array-key, array{name: ?string, county: ?string, lea_type?: ?string, institution_category?: ?string}>  $districts  keyed by AUN
      * @param  array<array-key, array<array-key, float|null>>  $amounts  [aun => [accountCode => amount]]
      * @param  array<array-key, ?string>  $accountNames  [accountCode => human label]
      */
@@ -31,7 +41,9 @@ final class YearTable
         public readonly array $districtSources = [],
         public readonly array $nameSources = [],
         public readonly array $codeSources = [],
-    ) {}
+    ) {
+        $this->institutions = $districts;
+    }
 
     /** @return list<SourceReference> */
     public function sourceReferences(): array

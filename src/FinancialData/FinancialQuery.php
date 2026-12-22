@@ -11,10 +11,12 @@ use WiserWebSolutions\PDEClient\Concerns\HasQueryContext;
 use WiserWebSolutions\PDEClient\Contracts\AcceptsQueryContext;
 use WiserWebSolutions\PDEClient\Enums\DataAvailability;
 use WiserWebSolutions\PDEClient\Enums\FinancialCategory;
+use WiserWebSolutions\PDEClient\Enums\InstitutionCategory;
 use WiserWebSolutions\PDEClient\Enums\Measure;
 use WiserWebSolutions\PDEClient\Enums\MissingDataBehavior;
 use WiserWebSolutions\PDEClient\Exceptions\DataNotCollectedException;
 use WiserWebSolutions\PDEClient\Exceptions\DataSetNotFoundException;
+use WiserWebSolutions\PDEClient\Exceptions\PDEClientException;
 use WiserWebSolutions\PDEClient\FinancialData\ChartOfAccounts\ChartOfAccounts;
 use WiserWebSolutions\PDEClient\FinancialData\Parsing\YearTable;
 use WiserWebSolutions\PDEClient\FinancialDataElements\ActOneIndexQuery;
@@ -32,25 +34,25 @@ use WiserWebSolutions\PDEClient\Support\MetricAggregation;
 use WiserWebSolutions\PDEClient\Support\SourcedValue;
 
 /**
- * Fluent query over one district's PDE financial data - budget numbers from
+ * Fluent query over one institution's PDE financial data - budget numbers from
  * the GFB, actual numbers from the AFR, or both merged per account code. This
  * is the hub of the "financials" category: fundBalance(), indebtedness(),
  * realEstateTaxRates()/taxRates(), selectedData(), and actOneIndex() branch
- * into the category's other datasets, carrying over whatever district()/
+ * into the category's other datasets, carrying over whatever institution()/
  * year() is already set.
  *
- *     PDE::district('101260303')->financials()->get();                          // most recent year
- *     PDE::district('101260303')->year('2024-2025')->financials()->get();       // one year
- *     PDE::district('101260303')->year('2024-2025')->financials()->actual()->revenues()->get();
- *     PDE::district('101260303')->year('2019-2020')->financials()->budget()->expenses()->get();
- *     PDE::district('101260303')->year('2019-2020')->financials()->budgetAndActual()->expenses()->sole();
- *     PDE::district('101260303')->financials()->fundBalance()->get();
- *     PDE::district('101260303')->financials()->indebtedness()->get();
- *     PDE::district('101260303')->financials()->realEstateTaxRates()->get();
- *     PDE::district('101260303')->financials()->selectedData()->get();
- *     PDE::district('101260303')->financials()->actOneIndex()->get();
- *     PDE::district('101260303')->financials()->withFundBalance()->withActOneIndex()->get();  // nested into the summary below
- *     PDE::district('101260303')->financials()->withAllDatasets()->get();                      // every sibling dataset nested in
+ *     PDE::institution('101260303')->financials()->get();                          // most recent year
+ *     PDE::institution('101260303')->year('2024-2025')->financials()->get();       // one year
+ *     PDE::institution('101260303')->year('2024-2025')->financials()->actual()->revenues()->get();
+ *     PDE::institution('101260303')->year('2019-2020')->financials()->budget()->expenses()->get();
+ *     PDE::institution('101260303')->year('2019-2020')->financials()->budgetAndActual()->expenses()->sole();
+ *     PDE::institution('101260303')->financials()->fundBalance()->get();
+ *     PDE::institution('101260303')->financials()->indebtedness()->get();
+ *     PDE::institution('101260303')->financials()->realEstateTaxRates()->get();
+ *     PDE::institution('101260303')->financials()->selectedData()->get();
+ *     PDE::institution('101260303')->financials()->actOneIndex()->get();
+ *     PDE::institution('101260303')->financials()->withFundBalance()->withActOneIndex()->get();  // nested into the summary below
+ *     PDE::institution('101260303')->financials()->withAllDatasets()->get();                      // every sibling dataset nested in
  *
  * Filters accumulate until a terminal call (get/first/sole/sum/total), the
  * same shape as Laravel's query builders; iterating the query directly is
@@ -358,26 +360,31 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
         $sources = [];
         $names = [];
         $rawSources = $nameSources = $districtSources = $identitySources = [];
-        $district = ['name' => null, 'county' => null];
+        $district = ['name' => null, 'county' => null, 'institution_category' => null];
 
         foreach ($measures as $measure) {
-            foreach ($this->tablesFor($measure, $year) as $tableTag => $table) {
+            foreach ($this->tablesFor($measure, $year, $district['institution_category']) as $tableTag => $table) {
                 $anyTableChecked = true;
                 if ($table->source !== null) {
                     $sources[] = $table->source;
                 }
 
-                if (isset($table->districts[$aun])) {
+                if (isset($table->institutions[$aun])) {
+                    $code = $table->institutions[$aun]['institution_category'] ?? null;
+                    if ($code !== null && (($this->expectedCategory !== null && $code !== $this->expectedCategory->value)
+                        || ($district['institution_category'] !== null && $code !== $district['institution_category']))) {
+                        throw new PDEClientException("Unexpected institution category $code for AUN $aun.");
+                    }
                     $districtSeen = true;
                     if ($identitySources === []) {
                         $identitySources = $table->sourcesForDistrict($aun);
                     }
-                    foreach (['name' => 'districtName', 'county' => 'county'] as $key => $field) {
+                    foreach (['name' => 'districtName', 'county' => 'county', 'institution_category' => 'institutionCategory'] as $key => $field) {
                         if (($districtSources[$field] ?? []) === []) {
                             $districtSources[$field] = $table->sourcesForDistrict($aun);
                         }
-                        if ($district[$key] === null && ($table->districts[$aun][$key] ?? null) !== null) {
-                            $district[$key] = $table->districts[$aun][$key];
+                        if ($district[$key] === null && ($table->institutions[$aun][$key] ?? null) !== null) {
+                            $district[$key] = $table->institutions[$aun][$key];
                             $districtSources[$field] = $table->sourcesForDistrict($aun);
                         }
                     }
@@ -431,7 +438,9 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
                 $provenance = DataProvenance::forFields($references, ['category', 'accountCode'])
                     ->withField('fiscalYear', $workbookReferences)
                     ->withField('aun', $identitySources)
+                    ->withField('institutionName', $districtSources['districtName'] ?? [])
                     ->withField('districtName', $districtSources['districtName'] ?? [])
+                    ->withField('institutionCategory', $district['institution_category'] !== null ? $districtSources['institutionCategory'] : [])
                     ->withField('county', $districtSources['county'] ?? [])
                     ->withField('accountName', isset($names[$category->value][$code]) ? ($nameSources[$category->value][$code] ?? []) : $chartReferences)
                     ->withField('parentCode', $chartReferences)
@@ -457,6 +466,7 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
             ->map(fn (array $row) => new FinancialRecord(
                 aun: $aun,
                 districtName: $district['name'],
+                institutionCategory: $district['institution_category'],
                 county: $district['county'],
                 fiscalYear: $year->long(),
                 category: $row['category'],
@@ -562,7 +572,8 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
 
         return new FinancialYearSummary(
             aun: $first->aun,
-            districtName: $first->districtName,
+            districtName: $first->institutionName,
+            institutionCategory: $first->institutionCategory,
             county: $first->county,
             fiscalYear: $fiscalYear,
             fundBalance: $this->fundBalanceFor($first->aun, $year),
@@ -586,7 +597,7 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
             return null;
         }
         try {
-            return (new FundBalanceQuery($this->repository))->district($aun)->year($year)->first();
+            return (new FundBalanceQuery($this->repository))->institution($aun)->year($year)->first();
         } catch (DataSetNotFoundException $exception) {
             if ($exception->matches > 1) {
                 throw $exception;
@@ -605,7 +616,7 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
             return null;
         }
         try {
-            return (new IndebtednessQuery($this->repository))->district($aun)->year($year)->get();
+            return (new IndebtednessQuery($this->repository))->institution($aun)->year($year)->get();
         } catch (DataSetNotFoundException $exception) {
             if ($exception->matches > 1) {
                 throw $exception;
@@ -624,7 +635,7 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
             return null;
         }
         try {
-            return (new RealEstateTaxRateQuery($this->financialDataElementsRepository))->district($aun)->year($year)->get();
+            return (new RealEstateTaxRateQuery($this->financialDataElementsRepository))->institution($aun)->year($year)->get();
         } catch (DataSetNotFoundException $exception) {
             if ($exception->matches > 1) {
                 throw $exception;
@@ -640,7 +651,7 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
             return null;
         }
         try {
-            return (new SelectedDataQuery($this->financialDataElementsRepository))->district($aun)->year($year)->first();
+            return (new SelectedDataQuery($this->financialDataElementsRepository))->institution($aun)->year($year)->first();
         } catch (DataSetNotFoundException $exception) {
             if ($exception->matches > 1) {
                 throw $exception;
@@ -656,7 +667,7 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
             return null;
         }
         try {
-            return (new ActOneIndexQuery($this->actOneIndexRepository))->district($aun)->year($year)->first();
+            return (new ActOneIndexQuery($this->actOneIndexRepository))->institution($aun)->year($year)->first();
         } catch (DataSetNotFoundException $exception) {
             if ($exception->matches > 1) {
                 throw $exception;
@@ -723,7 +734,7 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
 
         if (! $districtSeen) {
             throw DataSetNotFoundException::noneMatched(
-                "district AUN [{$aun}] in the ".implode('/', array_map(fn (Measure $m) => $m->value, $measures)).' data'
+                "institution AUN [{$aun}] in the ".implode('/', array_map(fn (Measure $m) => $m->value, $measures)).' data'
             );
         }
 
@@ -748,7 +759,9 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
             ? $this->repository->availableBudgetYears()
             : [];
         $actualYears = in_array(Measure::Actual, $measures, true)
-            ? $this->repository->availableActualYears(count($this->categories ?? []) === 1 ? $this->categories[0] : null)
+            ? ($this->expectedCategory === InstitutionCategory::IntermediateUnit
+                ? $this->repository->availableIntermediateUnitYears()
+                : $this->repository->availableActualYears(count($this->categories ?? []) === 1 ? $this->categories[0] : null))
             : [];
 
         $years = $this->selectYears([...$budgetYears, ...$actualYears]);
@@ -763,7 +776,7 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
     /**
      * @return array<string, YearTable> keyed by category tag
      */
-    private function tablesFor(Measure $measure, FiscalYear $year): array
+    private function tablesFor(Measure $measure, FiscalYear $year, ?string $categoryCode): array
     {
         $wants = fn (FinancialCategory $category) => $this->categories === null
             || in_array($category, $this->categories, true);
@@ -780,6 +793,12 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
             if ($wants(FinancialCategory::Expenditure)) {
                 $this->addTable($tables, FinancialCategory::Expenditure->value, fn () => $this->repository->budgetExpenditures($year));
             }
+        } elseif ($this->expectedCategory === InstitutionCategory::IntermediateUnit || $categoryCode === InstitutionCategory::IntermediateUnit->value) {
+            foreach ([FinancialCategory::Revenue, FinancialCategory::Expenditure] as $category) {
+                if ($wants($category)) {
+                    $this->addTable($tables, $category->value, fn () => $this->repository->intermediateUnitActuals($year, $category));
+                }
+            }
         } else {
             if ($wants(FinancialCategory::Revenue)) {
                 $this->addTable($tables, FinancialCategory::Revenue->value, fn () => $this->repository->actualRevenues($year));
@@ -787,6 +806,16 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
 
             if ($wants(FinancialCategory::Expenditure)) {
                 $this->addTable($tables, FinancialCategory::Expenditure->value, fn () => $this->repository->actualExpenditures($year));
+            }
+        }
+
+        if ($measure === Measure::Actual && $categoryCode === null && $this->expectedCategory === null && $tables !== []) {
+            $aun = $this->resolveAun();
+            if (! array_filter($tables, static fn (YearTable $table): bool => isset($table->institutions[$aun]))
+                && in_array($year->startYear, array_column($this->repository->availableIntermediateUnitYears(), 'startYear'), true)) {
+                foreach (array_keys($tables) as $key) {
+                    $this->addTable($tables, $key, fn () => $this->repository->intermediateUnitActuals($year, FinancialCategory::from($key)));
+                }
             }
         }
 
@@ -825,7 +854,7 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
     private function filterDescription(): string
     {
         $parts = array_filter([
-            "district [{$this->aun}]",
+            "institution [{$this->aun}]",
             $this->year !== null ? "year [{$this->year->short()}]" : null,
             $this->measures !== null ? implode('+', array_map(fn (Measure $m) => $m->value, $this->measures)) : null,
             $this->categories !== null ? implode('+', array_map(fn (FinancialCategory $c) => $c->value, $this->categories)) : null,

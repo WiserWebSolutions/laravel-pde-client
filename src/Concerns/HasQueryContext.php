@@ -4,11 +4,12 @@ namespace WiserWebSolutions\PDEClient\Concerns;
 
 use Illuminate\Contracts\Container\Container;
 use WiserWebSolutions\PDEClient\Contracts\AcceptsQueryContext;
+use WiserWebSolutions\PDEClient\Enums\InstitutionCategory;
 use WiserWebSolutions\PDEClient\Exceptions\PDEClientException;
 use WiserWebSolutions\PDEClient\FiscalYear;
 
 /**
- * Shared district()/year()/get()/first() plumbing for every dataset query
+ * Shared institution()/year()/get()/first() plumbing for every dataset query
  * (FinancialQuery, EnrollmentQuery, ...), so each one only has to implement
  * its own get() and whatever dataset-specific filters it needs.
  *
@@ -20,18 +21,50 @@ trait HasQueryContext
 {
     private ?string $aun = null;
 
+    private ?InstitutionCategory $expectedCategory = null;
+
     private ?FiscalYear $year = null;
 
     /** @var 'recent'|'all'|'explicit' */
     private string $yearMode = 'recent';
 
+    public function schoolDistrict(?string $aun = null): static
+    {
+        return $this->institution($aun, InstitutionCategory::SchoolDistrict);
+    }
+
+    public function intermediateUnit(?string $aun = null): static
+    {
+        return $this->institution($aun, InstitutionCategory::IntermediateUnit);
+    }
+
+    public function careerAndTechnicalCenter(?string $aun = null): static
+    {
+        return $this->institution($aun, InstitutionCategory::CareerAndTechnicalCenter);
+    }
+
+    public function charterSchool(?string $aun = null): static
+    {
+        return $this->institution($aun, InstitutionCategory::CharterSchool);
+    }
+
+    public function specialProgramJointure(?string $aun = null): static
+    {
+        return $this->institution($aun, InstitutionCategory::SpecialProgramJointure);
+    }
+
     /**
      * Selects the LEA by its 9-digit AUN. Called with no argument (or never
-     * called), the configured default district applies.
+     * called), the configured default institution applies.
      */
     public function district(?string $aun = null): static
     {
-        $aun ??= config('pde-client.default_district');
+        return $this->institution($aun);
+    }
+
+    public function institution(?string $aun = null, ?InstitutionCategory $category = null): static
+    {
+        $aun ??= config('pde-client.default_institution') ?? config('pde-client.default_district');
 
         if ($aun === null || trim((string) $aun) === '') {
             throw new PDEClientException(
@@ -44,6 +77,7 @@ trait HasQueryContext
         }
 
         $this->aun = trim((string) $aun);
+        $this->expectedCategory = $category;
 
         return $this;
     }
@@ -92,7 +126,7 @@ trait HasQueryContext
     protected function resolveAun(): string
     {
         if ($this->aun === null) {
-            $this->district();
+            $this->institution();
         }
 
         return $this->aun;
@@ -131,9 +165,9 @@ trait HasQueryContext
     }
 
     /**
-     * Pushes this query's district/year context onto a freshly resolved
+     * Pushes this query's institution/year context onto a freshly resolved
      * sibling query (e.g. FinancialQuery -> FundBalanceQuery), so
-     * ->financials()->fundBalance() carries over whatever district()/year()
+     * ->financials()->fundBalance() carries over whatever institution()/year()
      * was already set on the financials() query.
      *
      * @template TQuery of AcceptsQueryContext
@@ -144,7 +178,11 @@ trait HasQueryContext
     protected function seedSibling(AcceptsQueryContext $query): AcceptsQueryContext
     {
         if ($this->aun !== null) {
-            $query->district($this->aun);
+            if (method_exists($query, 'institution')) {
+                $query->institution($this->aun, $this->expectedCategory);
+            } else {
+                $query->district($this->aun);
+            }
         }
 
         match ($this->yearMode) {

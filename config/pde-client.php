@@ -165,6 +165,7 @@ return [
     | ->district() is called without an argument (or not called at all).
     |
     */
+    'default_institution' => null,
     'default_district' => env('PDE_CLIENT_DEFAULT_AUN'),
 
 ];

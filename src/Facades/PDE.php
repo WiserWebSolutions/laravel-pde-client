@@ -14,6 +14,12 @@ use WiserWebSolutions\PDEClient\PDEClientManager;
  * @method static \WiserWebSolutions\PDEClient\Personnel\PersonnelFiles personnelFiles()
  * @method static \WiserWebSolutions\PDEClient\AgentData\DatasetCatalog catalog()
  * @method static \WiserWebSolutions\PDEClient\PendingQuery query()
+ * @method static \WiserWebSolutions\PDEClient\PendingQuery institution(?string $aun = null, ?\WiserWebSolutions\PDEClient\Enums\InstitutionCategory $category = null)
+ * @method static \WiserWebSolutions\PDEClient\PendingQuery schoolDistrict(?string $aun = null)
+ * @method static \WiserWebSolutions\PDEClient\PendingQuery intermediateUnit(?string $aun = null)
+ * @method static \WiserWebSolutions\PDEClient\PendingQuery careerAndTechnicalCenter(?string $aun = null)
+ * @method static \WiserWebSolutions\PDEClient\PendingQuery charterSchool(?string $aun = null)
+ * @method static \WiserWebSolutions\PDEClient\PendingQuery specialProgramJointure(?string $aun = null)
  * @method static \WiserWebSolutions\PDEClient\PendingQuery district(?string $aun = null)
  *
  * @see PDEClientManager

@@ -4,12 +4,12 @@
 
 ## Access
 
-Pass a district and a year explicitly for reproducible results. Without year(), the newest available year is selected; allYears() returns chronological history.
+Pass an institution and a year explicitly for reproducible results. Without year(), the newest available year is selected; allYears() returns chronological history.
 
 ```php
 use WiserWebSolutions\PDEClient\Facades\PDE;
 
-$query = PDE::district('124157203')->year('2024-2025')->financials()->indebtedness()->fundType('governmental')->phase('end');
+$query = PDE::institution('124157203')->year('2024-2025')->financials()->indebtedness()->fundType('governmental')->phase('end');
 $results = $query->get(); // Collection<IndebtednessRecord>
 $result = $results->sole();
 $value = $result->total; // 1000

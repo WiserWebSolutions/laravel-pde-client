@@ -6,6 +6,7 @@ use Illuminate\Contracts\Container\Container;
 use WiserWebSolutions\PDEClient\AgentData\DatasetCatalog;
 use WiserWebSolutions\PDEClient\Assessment\AssessmentFiles;
 use WiserWebSolutions\PDEClient\Enrollment\EnrollmentFiles;
+use WiserWebSolutions\PDEClient\Enums\InstitutionCategory;
 use WiserWebSolutions\PDEClient\FinancialData\AfrFinancialData;
 use WiserWebSolutions\PDEClient\FinancialData\GfbFinancialData;
 use WiserWebSolutions\PDEClient\FinancialDataElements\ActOneIndexFiles;
@@ -20,7 +21,7 @@ use WiserWebSolutions\PDEClient\Personnel\PersonnelFiles;
  * calls.
  *
  * The *Files() accessors are raw file discovery+download, one per PDE
- * listing page, independent of any dataset. query()/district() start a
+ * listing page, independent of any dataset. query()/institution() start a
  * PendingQuery, which branches into a parsed dataset query via
  * ->financials(), ->enrollments(), ->assessments(), ->personnel(), or
  * ->community().
@@ -82,16 +83,43 @@ class PDEClientManager
         return $this->container->make(DatasetCatalog::class);
     }
 
-    /** A fresh district/year context with no dataset chosen yet. */
+    /** A fresh institution/year context with no dataset chosen yet. */
     public function query(): PendingQuery
     {
         return $this->container->make(PendingQuery::class);
     }
 
-    /**
-     * Shortcut: a fresh context scoped to the given district (or the
-     * configured default when called with no argument).
-     */
+    public function institution(?string $aun = null, ?InstitutionCategory $category = null): PendingQuery
+    {
+        return $this->query()->institution($aun, $category);
+    }
+
+    public function schoolDistrict(?string $aun = null): PendingQuery
+    {
+        return $this->query()->schoolDistrict($aun);
+    }
+
+    public function intermediateUnit(?string $aun = null): PendingQuery
+    {
+        return $this->query()->intermediateUnit($aun);
+    }
+
+    public function careerAndTechnicalCenter(?string $aun = null): PendingQuery
+    {
+        return $this->query()->careerAndTechnicalCenter($aun);
+    }
+
+    public function charterSchool(?string $aun = null): PendingQuery
+    {
+        return $this->query()->charterSchool($aun);
+    }
+
+    public function specialProgramJointure(?string $aun = null): PendingQuery
+    {
+        return $this->query()->specialProgramJointure($aun);
+    }
+
+    /** Backwards-compatible alias for institution(). */
     public function district(?string $aun = null): PendingQuery
     {
         return $this->query()->district($aun);
