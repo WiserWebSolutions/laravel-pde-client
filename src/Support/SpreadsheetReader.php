@@ -2,27 +2,16 @@
 
 namespace WiserWebSolutions\PDEClient\Support;
 
+use avadim\FastExcelReader\Excel;
+use DateTimeImmutable;
 use Generator;
-use OpenSpout\Common\Entity\Cell;
-use OpenSpout\Common\Entity\Cell\FormulaCell;
-use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use PhpOffice\PhpSpreadsheet\Reader\Xls as XlsReader;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use WiserWebSolutions\PDEClient\Exceptions\PDEClientException;
 
 /**
- * Streaming spreadsheet reader for the PDE workbooks, dispatching by file
- * extension: openspout for `.xlsx` (the vast majority of files - true
- * streaming, since these run from a few hundred KB to tens of MB with
- * hundreds of columns) and PhpSpreadsheet for `.xls` (PDE's older,
- * pre-2012-ish files - openspout doesn't support the legacy BIFF binary
- * format at all). PhpSpreadsheet loads the whole workbook into memory rather
- * than truly streaming it, but every `.xls` file PDE publishes here predates
- * the current wide-format templates and is correspondingly small, so that
- * tradeoff is fine in exchange for not silently excluding a decade of data.
- *
- * Both branches present the same generator-based interface, so every Parser
- * in this package is unaware of which library actually read a given file.
+ * FastExcelReader streams the wide XLSX reports. PhpSpreadsheet loads the
+ * smaller legacy XLS files. Both paths expose zero-based rows of cell values.
  */
 class SpreadsheetReader
 {
@@ -74,75 +63,64 @@ class SpreadsheetReader
      */
     private function xlsxSheetNames(string $path): array
     {
-        $reader = $this->openXlsx($path);
+        $reader = Excel::openXlsx($path);
 
         try {
-            $names = [];
-
-            foreach ($reader->getSheetIterator() as $sheet) {
-                $names[] = $sheet->getName();
-            }
-
-            return $names;
+            return array_values($reader->getSheetNames());
         } finally {
             $reader->close();
         }
     }
 
-    /**
-     * @return Generator<int, list<mixed>>
-     */
+    /** @return Generator<int, list<mixed>> */
     private function xlsxRows(string $path, string $sheetName): Generator
     {
-        $reader = $this->openXlsx($path);
+        $reader = Excel::openXlsx($path);
 
         try {
-            foreach ($reader->getSheetIterator() as $sheet) {
-                if ($sheet->getName() !== $sheetName) {
+            $sheet = $reader->sheet($sheetName);
+            if ($sheet === null || $sheet->name() !== $sheetName) {
+                throw new PDEClientException(
+                    "Worksheet [{$sheetName}] not found in [{$path}]; available: ".implode(', ', $reader->getSheetNames())
+                );
+            }
+            $reader->dateFormatter(static fn (int $timestamp) => new DateTimeImmutable('@'.$timestamp));
+
+            // Numeric keys can be relative to the first populated cell. Keep
+            // the actual Excel letters so a leading blank never shifts a field.
+            $width = $sheet->dimensionArray()['max_col_num'] ?? 0;
+            foreach ($sheet->nextRow([], Excel::KEYS_ORIGINAL, true) as $cells) {
+                $values = [];
+                $size = $width;
+                foreach ($cells as $column => $cell) {
+                    $number = Excel::colNum($column);
+                    $size = max($size, $number);
+                    $value = $this->cellValue($cell);
+                    if ($value !== null && $value !== '') {
+                        $values[$number - 1] = $value;
+                    }
+                }
+                if ($values === []) {
                     continue;
                 }
-
-                foreach ($sheet->getRowIterator() as $row) {
-                    yield array_map($this->cellValue(...), $row->getCells());
+                if ($size > Excel::EXCEL_2007_MAX_COL) {
+                    throw new PDEClientException("Worksheet [{$sheetName}] exceeds the Excel column limit.");
                 }
-
-                return;
+                yield array_replace(array_fill(0, $size, null), $values);
             }
-
-            throw new PDEClientException(
-                "Worksheet [{$sheetName}] not found in [{$path}]; available: ".
-                implode(', ', $this->xlsxSheetNames($path))
-            );
         } finally {
             $reader->close();
         }
     }
 
-    /**
-     * A formula cell's own getValue() returns the formula text itself
-     * ("=SUM(G3:M3)", "=RANK(D2,D$2:D$502)") rather than a usable number -
-     * some PDE workbooks are evidently generated without ever being opened
-     * in Excel to compute their formulas, so Row::toArray() (which always
-     * calls getValue()) surfaces raw formula strings straight into every
-     * Parser. Preferring the cached computed value here, where one exists,
-     * fixes that for every Parser at once rather than each one working
-     * around it independently.
-     */
-    private function cellValue(Cell $cell): mixed
+    /** FastExcelReader substitutes formula text when the workbook has no cached value. */
+    private function cellValue(array $cell): mixed
     {
-        if ($cell instanceof FormulaCell) {
-            return $cell->getComputedValue() ?? throw new PDEClientException('A spreadsheet formula has no cached result; recalculate the source workbook before importing it.');
+        if (isset($cell['f']) && ($cell['o'] === $cell['f'] || $cell['v'] === null)) {
+            throw new PDEClientException('A spreadsheet formula has no cached result; recalculate the source workbook before importing it.');
         }
 
-        return $cell->getValue();
-    }
-
-    private function openXlsx(string $path): XlsxReader
-    {
-        $reader = new XlsxReader;
-        $reader->open($path);
-
-        return $reader;
+        return $cell['t'] === 'error' ? null : $cell['v'];
     }
 
     /**

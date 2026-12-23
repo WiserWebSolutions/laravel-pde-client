@@ -29,6 +29,8 @@ PDE_CLIENT_DOWNLOAD_CACHE_TTL=604800
 
 Per-module page_url and download_directory keys live under financial_data.gfb, financial_data.afr, enrollment, assessment, graduation, personnel, financial_data_elements, and act_one_index. Nested overrides preserve unspecified defaults.
 
+For [EdNA contacts](contacts.md), `contacts.public_schools_url` and `contacts.entities_admin_url` point to public export forms. Override them with `PDE_EDNA_PUBLIC_SCHOOLS_URL` and `PDE_EDNA_ENTITIES_ADMIN_URL`. The generated XLSX files use `contacts.download_directory` (default `pde-client/edna`), the configured disk, and the normal download and parsed cache lifetimes. Each fresh download gets new form state.
+
 ```php
 config([
     'pde-client.missing_data' => 'return_null',

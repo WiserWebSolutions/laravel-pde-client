@@ -149,6 +149,37 @@ class HardeningTest extends TestCase
         $this->assertSame('https://fixtures.example:8443/file.xlsx?download=1', $document->absoluteUrl('../file.xlsx?download=1'));
     }
 
+    public function test_xlsx_rows_preserve_sparse_columns_cached_formulas_and_zeroes(): void
+    {
+        $path = $this->xlsxFixture([
+            'First' => [[null, 'Label'], [null, null, '=1+2', null, 0], [false, null, null, null, '0001']],
+            'Second' => [['Other']],
+        ]);
+        $reader = app(SpreadsheetReader::class);
+        $this->assertSame(['First', 'Second'], $reader->sheetNames($path));
+        $this->assertSame([
+            [null, 'Label', null, null, null],
+            [null, null, 3, null, 0],
+            [false, null, null, null, '0001'],
+        ], iterator_to_array($reader->rows($path, 'First')));
+    }
+
+    public function test_xlsx_formula_without_a_cached_value_is_rejected(): void
+    {
+        $path = $this->xlsxFixture(['Data' => [['=1+2']]]);
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($path));
+        $sheet = 'xl/worksheets/sheet1.xml';
+        $xml = $zip->getFromName($sheet);
+        $this->assertStringContainsString('<v>3</v>', $xml);
+        $zip->addFromString($sheet, str_replace('<v>3</v>', '', $xml));
+        $zip->close();
+
+        $this->expectException(PDEClientException::class);
+        $this->expectExceptionMessage('no cached result');
+        iterator_to_array(app(SpreadsheetReader::class)->rows($path, 'Data'));
+    }
+
     public function test_legacy_xls_formulas_use_cached_results(): void
     {
         $path = $this->xlsFixture(['Data' => [['Value'], ['=1+2']]]);

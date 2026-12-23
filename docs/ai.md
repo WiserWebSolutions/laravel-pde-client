@@ -93,7 +93,7 @@ $years = PDE::catalog()->availableYears('pssa'); // Source discovery can downloa
 
 `find_districts` accepts `search` and optional `year`, `limit`, and `cursor`. It searches AUNs and normalized names in that year's public-enrollment workbook, defaulting to the latest available year. Exact matches rank first. Results include AUN strings, name, county, LEA type, and source year. Multiple candidates are explicitly ambiguous. Historical names require the historical year; this source-derived directory is not a complete registry or a crosswalk for unsupported name-only reports.
 
-Each [documented endpoint](index.md) has a tool named `get_` plus its identifier with hyphens replaced by underscores: for example `get_gfb_budgets`, `get_english_learners`, and `get_professional_personnel`.
+Each [annual dataset](index.md) has a tool named `get_` plus its identifier with hyphens replaced by underscores, such as `get_gfb_budgets`, `get_english_learners`, and `get_professional_personnel`. The current [EdNA directory](contacts.md) is available through the PHP client only.
 
 Dataset tools require a nine-digit string `aun`. They accept optional `year`, `fields` (snake_case names), `limit`, and `cursor`. An omitted year selects one latest available year for that dataset. Results contain flat financial account/enrollment grade records, rather than the nested summaries of ordinary `get()`.
 

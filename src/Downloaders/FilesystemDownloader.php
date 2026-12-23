@@ -4,6 +4,8 @@ namespace WiserWebSolutions\PDEClient\Downloaders;
 
 use Illuminate\Contracts\Filesystem\Factory as FilesystemFactory;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use WiserWebSolutions\PDEClient\Contracts\FileDownloader;
 use WiserWebSolutions\PDEClient\Exceptions\DownloadFailedException;
 use WiserWebSolutions\PDEClient\Exceptions\StorageFailedException;
@@ -38,9 +40,7 @@ class FilesystemDownloader implements FileDownloader
         }
 
         try {
-            $response = HttpRequest::make($this->http, $this->timeoutSeconds)
-                ->withOptions(['sink' => $tempPath])
-                ->get($file->url);
+            $response = $this->fetch(HttpRequest::make($this->http, $this->timeoutSeconds), $file, $tempPath);
 
             if ($response->failed()) {
                 throw DownloadFailedException::forFile($file, $response->status());
@@ -72,5 +72,11 @@ class FilesystemDownloader implements FileDownloader
         }
 
         return $path;
+    }
+
+    /** Generated workbooks may require a form submission before storage. */
+    protected function fetch(PendingRequest $request, RemoteFile $file, string $tempPath): Response
+    {
+        return $request->withOptions(['sink' => $tempPath])->get($file->url);
     }
 }

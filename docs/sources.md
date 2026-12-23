@@ -4,6 +4,8 @@
 
 Every parsed record and year summary includes `provenance` in its ordinary array and JSON exports. It identifies the public listing page, the exact downloaded file, and the fields that each source supports. Source inspection uses stored metadata and makes no HTTP requests.
 
+For [EdNA contacts](contacts.md), both `url` and `page_url` identify the form that generated the workbook. The filename, content hash, and retrieval time are stored in the download manifest. Session cookies and form state stay out of citations.
+
 ## Find the source of a value
 
 ```php

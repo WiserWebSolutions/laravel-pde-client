@@ -4,6 +4,8 @@
 
 Start with PDE::query() or PDE::institution(). Select a category and then an endpoint. Context applies before or after choosing the endpoint and flows into sibling queries.
 
+The [EdNA contact directory](contacts.md) provides a current snapshot. Use `PDE::institution($aun)->contacts()->sole()` for an office. Year selection below applies to annual reports.
+
 ```php
 use WiserWebSolutions\PDEClient\Facades\PDE;
 

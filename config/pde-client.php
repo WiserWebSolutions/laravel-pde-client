@@ -12,6 +12,13 @@ return [
     'http' => ['timeout' => 60, 'connect_timeout' => 10, 'attempts' => 3, 'retry_delay' => 200],
     'download_cache_ttl' => env('PDE_CLIENT_DOWNLOAD_CACHE_TTL', 604800),
 
+    // EdNA generates these current directories in response to form submissions.
+    'contacts' => [
+        'public_schools_url' => env('PDE_EDNA_PUBLIC_SCHOOLS_URL', 'https://www.edna.pa.gov/Screens/Extracts/wfExtractPublicSchools.aspx'),
+        'entities_admin_url' => env('PDE_EDNA_ENTITIES_ADMIN_URL', 'https://www.edna.pa.gov/Screens/Extracts/wfExtractEntitiesAdmin.aspx'),
+        'download_directory' => 'pde-client/edna',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Financial data (GFB budgets, AFR actuals)

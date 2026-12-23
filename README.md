@@ -1,6 +1,6 @@
 # wiserwebsolutions/laravel-pde-client
 
-A Laravel client for discovering, downloading, and querying Pennsylvania Department of Education data. Supported domains are financials, enrollment, assessments, graduation, and professional personnel.
+A Laravel client for discovering, downloading, and querying Pennsylvania Department of Education data. Look up current public institution contacts or query financials, enrollment, assessments, graduation, and professional personnel.
 
 ## Installation
 
@@ -48,6 +48,22 @@ Financial queries reject conflicting published categories. Unrecognized two-digi
 
 Use `PDE::intermediateUnit('124000000')->year(2024)->financials()->actual()->get()` for IU general fund actuals. The full annual files on [PDE’s AFR page](https://www.pa.gov/agencies/education/programs-and-services/schools/grants-and-funding/school-finances/financial-data/summary-of-annual-financial-report-data/afr-data-detailed) cover fewer years than the multi-year reports. IU budget revenue comes from the program worksheet when available. IU actuals include Fund 10 only and exclude special revenue and other funds.
 
+## Current contacts
+
+```php
+use WiserWebSolutions\PDEClient\Facades\PDE;
+
+$office = PDE::schoolDistrict('124157203')->contacts()->sole();
+$phone = $office->phone;
+$email = $office->publicEmail;
+$superintendent = $office->administrator?->fullName();
+
+$schools = PDE::institution('124157203')->contacts()->schools()->get();
+$iu = PDE::intermediateUnit('124000000')->contacts()->sole();
+```
+
+EdNA provides office and school phones, websites, public emails when listed, mailing and physical addresses, and administrator details. Use `contacts()` without a year for open public entities. See [EdNA contacts](docs/contacts.md) for school identifiers, statewide imports, and source coverage.
+
 ## Compare budgets and actuals
 
 ```php
@@ -64,11 +80,11 @@ Both amounts share one account object when published for that district and fisca
 
 ## Optional AI integrations
 
-Expose all 17 datasets through Laravel AI tools, a reference PDE analyst, or a local MCP server. Integrations are installed independently and share source-backed discovery, safe availability results, and deterministic analysis. See [AI and MCP setup](docs/ai.md).
+Expose the 17 annual datasets through Laravel AI tools, a reference PDE analyst, or a local MCP server. Integrations are installed independently and share source-backed discovery, safe availability results, and deterministic analysis. See [AI and MCP setup](docs/ai.md).
 
 ## Documentation
 
-[Documentation index: all 17 dataset endpoints](docs/index.md) includes complete access chains, field definitions, synthetic PHP/JSON examples, and historical limitations.
+The [documentation index](docs/index.md) covers the contact directory and 17 annual datasets, including access chains, field definitions, synthetic examples, and historical limitations.
 
 - [Configuration](docs/configuration.md)
 - [Queries and explicit totals](docs/queries.md)

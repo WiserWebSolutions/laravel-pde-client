@@ -6,6 +6,10 @@ Start with [configuration](configuration.md), [query and year selection](queries
 
 [Optional Laravel AI tools, reference analyst, and local MCP](ai.md)
 
+## Current directory
+
+- [EdNA office and school contacts](contacts.md)
+
 ## Financial data
 
 - [Combining budgets and actuals in one object](financial-comparisons.md)

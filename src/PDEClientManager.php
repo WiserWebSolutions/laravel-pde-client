@@ -23,7 +23,7 @@ use WiserWebSolutions\PDEClient\Personnel\PersonnelFiles;
  * The *Files() accessors are raw file discovery+download, one per PDE
  * listing page, independent of any dataset. query()/institution() start a
  * PendingQuery, which branches into a parsed dataset query via
- * ->financials(), ->enrollments(), ->assessments(), ->personnel(), or
+ * ->financials(), ->enrollments(), ->assessments(), ->personnel(), ->contacts(), or
  * ->community().
  */
 class PDEClientManager

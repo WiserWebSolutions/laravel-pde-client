@@ -1,6 +1,6 @@
 {
     "name": "wiserwebsolutions/laravel-pde-client",
-    "description": "Fluent Laravel client for Pennsylvania Department of Education financial, enrollment, assessment, graduation, and staffing data.",
+    "description": "Fluent Laravel client for Pennsylvania Department of Education contacts, financial, enrollment, assessment, graduation, and staffing data.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -18,7 +18,7 @@
         "illuminate/http": "^10.0|^11.0|^12.0|^13.0",
         "illuminate/filesystem": "^10.0|^11.0|^12.0|^13.0",
         "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0",
-        "openspout/openspout": "^4.24",
+        "avadim/fast-excel-reader": "^5.1",
         "phpoffice/phpspreadsheet": "^5.9",
         "spatie/laravel-data": "^4.23",
         "guzzlehttp/psr7": "^2.6",

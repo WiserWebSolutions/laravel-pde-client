@@ -10,7 +10,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 /**
  * Builds real, on-disk .xlsx/.xls fixture workbooks for parser tests -
  * SpreadsheetReader (src/FinancialData/Parsing/SpreadsheetReader.php) reads
- * .xlsx via openspout and .xls via PhpSpreadsheet, so a genuine file on disk
+ * .xlsx via FastExcelReader and .xls via PhpSpreadsheet, so a genuine file on disk
  * exercises the real reader instead of a hand-rolled double standing in for
  * it. Every parser in this package is handed a bare file path, so these
  * fixtures work directly with any Parser's parseYear()/parse() methods, not

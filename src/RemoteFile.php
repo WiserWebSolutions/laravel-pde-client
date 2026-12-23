@@ -14,13 +14,20 @@ use Illuminate\Contracts\Support\Arrayable;
  */
 final class RemoteFile implements Arrayable
 {
+    private readonly string $filename;
+
     public function __construct(
         public readonly string $label,
         public readonly string $url,
         public readonly ?string $category = null,
         public readonly ?string $period = null,
         public readonly ?string $pageUrl = null,
-    ) {}
+        ?string $filename = null,
+    ) {
+        // Generated exports can have a form URL and a distinct workbook name.
+        $name = $filename ?? rawurldecode((string) parse_url($this->url, PHP_URL_PATH));
+        $this->filename = basename(str_replace('\\', '/', $name));
+    }
 
     /**
      * The file's basename, URL-decoded (PDE hrefs are percent-encoded, e.g.
@@ -28,7 +35,7 @@ final class RemoteFile implements Arrayable
      */
     public function filename(): string
     {
-        return basename(str_replace('\\', '/', rawurldecode((string) parse_url($this->url, PHP_URL_PATH))));
+        return $this->filename;
     }
 
     public function extension(): string
@@ -61,6 +68,7 @@ final class RemoteFile implements Arrayable
             category: $data['category'] ?? null,
             period: $data['period'] ?? null,
             pageUrl: $data['page_url'] ?? null,
+            filename: $data['filename'] ?? null,
         );
     }
 }

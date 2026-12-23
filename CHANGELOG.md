@@ -1,5 +1,12 @@
 # Changelog
 
+## v5.4.0 — 2026-12-23
+
+- Add `contacts()` for current EdNA public offices and school branches, including phones, public email, websites, addresses, and administrators.
+- Support statewide imports and institution category filters. Keep each school's own AUN and branch number alongside the parent AUN.
+- Use the public entities export for offices absent from the public schools file, including intermediate units. Cache both generated workbooks with field-level source references.
+- Switch XLSX streaming to FastExcelReader after [OpenSpout's security advisory](https://github.com/openspout/openspout/security/advisories/GHSA-84qc-g7hh-cwgg). Keep PHP 8.2 support and refresh parsed caches.
+
 ## v5.3.0 — 2026-12-22
 
 - Select institutions by AUN or named InstCat helper and retain compatibility with district queries. Financial records now include institution category, name access and provenance.
