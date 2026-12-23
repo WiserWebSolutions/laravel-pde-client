@@ -233,6 +233,10 @@ class HardeningTest extends TestCase
         $this->assertSame(200, $request->get('https://fixtures.example/transient.xlsx')->status());
         $this->assertSame(404, HttpRequest::make(Http::getFacadeRoot())->get('https://fixtures.example/missing.xlsx')->status());
         Http::assertSentCount(3);
+        Http::assertSent(fn ($request) => str_starts_with($request->header('User-Agent')[0] ?? '', 'Laravel-PDE-Client/')
+            && str_ends_with($request->header('User-Agent')[0], ' (+https://github.com/WiserWebSolutions/laravel-pde-client)')
+            && ! $request->hasHeader('From')
+        );
     }
 
     public function test_filenames_keep_literal_pluses_and_remove_encoded_path_separators(): void

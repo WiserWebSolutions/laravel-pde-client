@@ -11,6 +11,22 @@ php artisan vendor:publish --tag=pde-client-config
 
 Laravel discovers the provider and PDE facade. PHP 8.2+ and Laravel 10–13 APIs are supported; resolve dependencies for the target PHP/Laravel version.
 
+## Request identification
+
+PDE requests, including both steps of EdNA exports, send a `User-Agent` such as
+`Laravel-PDE-Client/5.5.0 (+https://github.com/WiserWebSolutions/laravel-pde-client)`.
+The version comes from Composer and falls back to `dev` for untagged builds.
+To identify your application, set either or both optional values in `.env`.
+
+```dotenv
+PDE_CLIENT_USER_AGENT="MyApp/1.0 (+https://example.com)"
+PDE_CLIENT_CONTACT_EMAIL=data@example.com
+```
+
+The user agent replaces the default. Only a valid, explicitly configured email is sent
+as `From`. Use a public contact address suitable for the receiving sites and their logs.
+If you published the configuration, merge the new `user_agent` and `contact_email` entries under `pde-client.http`.
+
 ## Query data
 
 ```php

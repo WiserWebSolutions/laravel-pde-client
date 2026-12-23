@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.5.0 — 2026-12-23
+
+- Identify PDE and EdNA requests with the package version and repository. Support a custom user agent and an optional public contact email.
+
 ## v5.4.0 — 2026-12-23
 
 - Add `contacts()` for current EdNA public offices and school branches, including phones, public email, websites, addresses, and administrators.

@@ -65,6 +65,22 @@ class ContactQueryTest extends TestCase
         ]);
     }
 
+    public function test_edna_form_and_export_requests_use_the_configured_identity(): void
+    {
+        config([
+            'pde-client.http.user_agent' => 'Example/1.0',
+            'pde-client.http.contact_email' => 'data@example.com',
+        ]);
+        $this->fakeDirectory();
+        PDE::schoolDistrict('124157203')->contacts()->sole();
+
+        $this->assertSame(['GET', 'POST'], Http::recorded()->map(fn ($pair) => $pair[0]->method())->unique()->values()->all());
+        foreach (Http::recorded() as [$request]) {
+            $this->assertSame(['Example/1.0'], $request->header('User-Agent'));
+            $this->assertSame(['data@example.com'], $request->header('From'));
+        }
+    }
+
     public function test_office_is_distinct_from_its_schools_and_survives_cache_and_json_round_trips(): void
     {
         $bytes = $this->fakeDirectory();

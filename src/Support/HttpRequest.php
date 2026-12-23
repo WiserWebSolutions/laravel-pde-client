@@ -12,7 +12,8 @@ final class HttpRequest
 {
     public static function make(Factory $http, ?int $timeout = null): PendingRequest
     {
-        return $http->timeout($timeout ?? (int) config('pde-client.http.timeout', 120))
+        return $http->withHeaders(RequestIdentity::headers(config('pde-client.http', [])))
+            ->timeout($timeout ?? (int) config('pde-client.http.timeout', 120))
             ->connectTimeout((int) config('pde-client.http.connect_timeout', 10))
             ->retry(max(1, (int) config('pde-client.http.attempts', 3)), (int) config('pde-client.http.retry_delay', 200),
                 static fn (Throwable $exception) => $exception instanceof ConnectionException
