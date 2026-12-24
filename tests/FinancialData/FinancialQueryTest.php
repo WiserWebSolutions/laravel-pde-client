@@ -304,6 +304,7 @@ class FinancialQueryTest extends TestCase
         $this->assertNull($summary->indebtedness);
         $this->assertNull($summary->realEstateTaxRates);
         $this->assertNull($summary->selectedData);
+        $this->assertNull($summary->perStudent);
         $this->assertNull($summary->actOneIndex);
     }
 
@@ -409,14 +410,23 @@ class FinancialQueryTest extends TestCase
         $actOneIndexRepository->method('table')->willThrowException(DataSetNotFoundException::noneMatched('no act one index data'));
 
         $summary = $this->makeQuery($repository, $financialDataElementsRepository, $actOneIndexRepository)
-            ->district(self::AUN)->year('2024-2025')->withAllDatasets()->withoutFundBalance()->sole();
+            ->district(self::AUN)->year('2024-2025')->withAllDatasets()->withoutFundBalance()->withoutPerStudent()->sole();
 
         $this->assertNull($summary->fundBalance);
+        $this->assertNull($summary->perStudent);
     }
 
     public function test_with_all_datasets_nests_every_sibling(): void
     {
         $repository = $this->fakeRepository();
+        $repository->method('perStudent')->willReturn(new RowTable(
+            [self::AUN => ['name' => 'Phoenixville Area SD', 'county' => 'Chester']],
+            [self::AUN => [[
+                'adm' => 100.0, 'wadm' => 105.0,
+                'current_expenditure_per_adm' => 11000.0, 'total_expenditure_per_adm' => 12000.0,
+                'actual_instruction_expense' => 945000.0, 'instruction_expense_per_wadm' => 9000.0,
+            ]]],
+        ));
         $repository->method('fundBalance')->willReturn(new RowTable(
             [self::AUN => ['name' => 'Phoenixville Area SD', 'county' => 'Chester']],
             [self::AUN => [['committed' => 10.0, 'assigned' => 20.0, 'unassigned' => 30.0]]],
@@ -455,6 +465,7 @@ class FinancialQueryTest extends TestCase
         $this->assertCount(1, $summary->indebtedness);
         $this->assertCount(1, $summary->realEstateTaxRates);
         $this->assertInstanceOf(SelectedDataRecord::class, $summary->selectedData);
+        $this->assertSame(11000.0, $summary->perStudent->currentExpenditurePerAdm);
         $this->assertInstanceOf(ActOneIndexRecord::class, $summary->actOneIndex);
     }
 

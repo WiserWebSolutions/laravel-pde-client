@@ -89,6 +89,7 @@ The PDE Client organizes data into five categories with multiple datasets:
 - `->indebtedness()` — Statement of Indebtedness
 - `->realEstateTaxRates()` — Real estate tax rates
 - `->selectedData()` — Aid ratio, WADM, etc.
+- `->perStudent()` — [Current and total spending per ADM, AIE and AIE per WADM](docs/datasets/per-student.md)
 - `->actOneIndex()` — Act 1 adjusted index
 
 **Migrations:**

@@ -73,6 +73,13 @@ class ProvenanceIntegrationTest extends TestCase
             'afr-actuals' => ['financial_data.afr', '/details/localrev.xlsx', 'Local Revenue: 2024-25', [
                 '2024-25' => [['AUN', 'LEA Name', 'County', 'Fixture 6111'], [...$district, 1100]],
             ]],
+            'per-student' => ['financial_data.afr_summary', '/summary/expenses.xlsx', 'Expenditure Data 2024-2025', [
+                '2024-2025 Expenditures' => [['AUN', 'Actual Instruction Expense'], [124157203, 945000]],
+                'Exp per ADM' => [
+                    ['AUN', 'LEA Name', 'County', 'ADM', 'WADM', 'Current Exp per ADM', 'Total Exp per ADM', 'AIE per WADM'],
+                    [...$district, 100, 105, 11000, 12000, 9000],
+                ],
+            ]],
             'fund-balance' => ['financial_data.afr', '/details/genfundbalance.xlsx', 'General Fund Balance: 2024-25', [
                 '2024-25' => [['AUN', 'LEA Name', 'County', 'Committed', 'Assigned', 'Unassigned'], [...$district, 100, 200, 300]],
             ]],

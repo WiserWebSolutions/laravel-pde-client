@@ -13,6 +13,7 @@ use WiserWebSolutions\PDEClient\Enrollment\EnrollmentRecord;
 use WiserWebSolutions\PDEClient\FinancialData\FinancialRecord;
 use WiserWebSolutions\PDEClient\FinancialData\FundBalanceRecord;
 use WiserWebSolutions\PDEClient\FinancialData\IndebtednessRecord;
+use WiserWebSolutions\PDEClient\FinancialData\PerStudentRecord;
 use WiserWebSolutions\PDEClient\FinancialDataElements\ActOneIndexRecord;
 use WiserWebSolutions\PDEClient\FinancialDataElements\AdmRecord;
 use WiserWebSolutions\PDEClient\FinancialDataElements\RealEstateTaxRateRecord;
@@ -27,6 +28,7 @@ final class DatasetCatalog
     private const DATASETS = [
         'gfb-budgets' => [FinancialRecord::class, 'GFB budget account amounts', 'financial_data.gfb', ['category', 'accounts']],
         'afr-actuals' => [FinancialRecord::class, 'AFR actual account amounts', 'financial_data.afr', ['category', 'accounts']],
+        'per-student' => [PerStudentRecord::class, 'Current and total spending per ADM, district AIE and AIE per weighted ADM', 'financial_data.afr_summary', []],
         'fund-balance' => [FundBalanceRecord::class, 'Reported general fund balances', 'financial_data.afr', []],
         'indebtedness' => [IndebtednessRecord::class, 'Debt by fund type and reporting phase', 'financial_data.afr', ['fund_types', 'phases']],
         'real-estate-tax-rates' => [RealEstateTaxRateRecord::class, 'County-specific district tax rates', 'financial_data_elements', ['county', 'notes']],
@@ -117,7 +119,7 @@ final class DatasetCatalog
         if (str_contains($field, 'mills')) {
             return 'mills';
         }
-        if (in_array($id, ['gfb-budgets', 'afr-actuals', 'fund-balance', 'indebtedness'], true) || $field === 'average_salary') {
+        if (in_array($id, ['gfb-budgets', 'afr-actuals', 'fund-balance', 'indebtedness'], true) || in_array($field, ['average_salary', 'actual_instruction_expense'], true)) {
             return 'USD';
         }
         if (str_contains($field, '_per_wadm')) {
@@ -132,7 +134,7 @@ final class DatasetCatalog
         if (str_starts_with($field, 'average_years')) {
             return 'years';
         }
-        if (in_array($id, ['adm', 'selected-data'], true)) {
+        if (in_array($id, ['adm', 'selected-data', 'per-student'], true)) {
             return 'membership';
         }
 

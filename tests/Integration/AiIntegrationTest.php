@@ -53,8 +53,8 @@ class AiIntegrationTest extends TestCase
     public function test_all_tool_schemas_are_valid_and_names_are_unique(): void
     {
         $tools = PdeTools::all();
-        $this->assertCount(24, $tools);
-        $this->assertCount(24, array_unique(array_map(fn ($tool) => $tool->name(), $tools)));
+        $this->assertCount(25, $tools);
+        $this->assertCount(25, array_unique(array_map(fn ($tool) => $tool->name(), $tools)));
         foreach ($tools as $tool) {
             $schema = JsonSchema::object(fn ($schema) => $tool->schema($schema))->toArray();
             $this->assertNotEmpty($tool->description());
@@ -74,7 +74,7 @@ class AiIntegrationTest extends TestCase
         PdeAnalyst::fake(['Synthetic analysis.'])->preventStrayPrompts();
         $agent = new PdeAnalyst;
         $this->assertStringContainsString('source workbook URLs', $agent->instructions());
-        $this->assertCount(24, $agent->tools());
+        $this->assertCount(25, $agent->tools());
         $this->assertSame('Synthetic analysis.', $agent->prompt('Analyze this district.')->text);
         PdeAnalyst::assertPrompted('Analyze this district.');
     }

@@ -26,9 +26,10 @@ class MigrationTemplatesTest extends TestCase
             $migration->up();
             $migrations[] = $migration;
         }
-        $this->assertCount(13, $migrations);
+        $this->assertCount(14, $migrations);
         $tables = [
             'FinancialRecord' => 'financial_records',
+            'PerStudentRecord' => 'per_student_records',
             'IndebtednessRecord' => 'indebtedness_records',
             'FundBalanceRecord' => 'fund_balance_records',
             'AssessmentRecord' => 'assessment_records',

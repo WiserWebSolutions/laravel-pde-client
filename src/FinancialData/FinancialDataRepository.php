@@ -11,6 +11,7 @@ use WiserWebSolutions\PDEClient\FinancialData\Parsing\FullAfrWorkbookParser;
 use WiserWebSolutions\PDEClient\FinancialData\Parsing\FundBalanceParser;
 use WiserWebSolutions\PDEClient\FinancialData\Parsing\GfbWorkbookParser;
 use WiserWebSolutions\PDEClient\FinancialData\Parsing\IndebtednessParser;
+use WiserWebSolutions\PDEClient\FinancialData\Parsing\PerStudentParser;
 use WiserWebSolutions\PDEClient\FinancialData\Parsing\YearTable;
 use WiserWebSolutions\PDEClient\FiscalYear;
 use WiserWebSolutions\PDEClient\Support\DataProvenance;
@@ -49,6 +50,7 @@ class FinancialDataRepository
         private readonly IndebtednessParser $indebtednessParser,
         private readonly Cache $cache,
         private readonly FullAfrWorkbookParser $fullAfr = new FullAfrWorkbookParser,
+        private readonly PerStudentParser $perStudentParser = new PerStudentParser,
     ) {}
 
     /**
@@ -185,6 +187,19 @@ class FinancialDataRepository
         $path = $this->detailPathWithYear('expdetail', $year, $this->afrParser->availableYears(...));
 
         return $this->remember("actual:expenditure:{$year->long()}", fn () => $this->afrParser->parseYear($path, $year), $path);
+    }
+
+    /** @return list<FiscalYear> newest first */
+    public function availablePerStudentYears(): array
+    {
+        return array_map(FiscalYear::parse(...), array_keys($this->locator->expenditureSummaryFiles()));
+    }
+
+    public function perStudent(FiscalYear $year): RowTable
+    {
+        $path = $this->locator->expenditureSummaryPath($year);
+
+        return $this->rememberRowTable("per-student:{$year->long()}", fn () => $this->perStudentParser->parseYear($path, $year), $path);
     }
 
     /**

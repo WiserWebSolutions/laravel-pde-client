@@ -8,6 +8,7 @@ use WiserWebSolutions\PDEClient\Assessment\AssessmentFiles;
 use WiserWebSolutions\PDEClient\Enrollment\EnrollmentFiles;
 use WiserWebSolutions\PDEClient\Enums\InstitutionCategory;
 use WiserWebSolutions\PDEClient\FinancialData\AfrFinancialData;
+use WiserWebSolutions\PDEClient\FinancialData\AfrSummaryFiles;
 use WiserWebSolutions\PDEClient\FinancialData\GfbFinancialData;
 use WiserWebSolutions\PDEClient\FinancialDataElements\ActOneIndexFiles;
 use WiserWebSolutions\PDEClient\FinancialDataElements\FinancialDataElementsFiles;
@@ -40,6 +41,11 @@ class PDEClientManager
     public function afr(): AfrFinancialData
     {
         return $this->container->make(AfrFinancialData::class);
+    }
+
+    public function afrSummaryFiles(): AfrSummaryFiles
+    {
+        return $this->container->make(AfrSummaryFiles::class);
     }
 
     /** File discovery/downloads for public enrollment, projections, and English learner workbooks. */

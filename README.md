@@ -14,7 +14,7 @@ Laravel discovers the provider and PDE facade. PHP 8.2+ and Laravel 10–13 APIs
 ## Request identification
 
 PDE requests, including both steps of EdNA exports, send a `User-Agent` such as
-`Laravel-PDE-Client/5.5.0 (+https://github.com/WiserWebSolutions/laravel-pde-client)`.
+`Laravel-PDE-Client/5.6.0 (+https://github.com/WiserWebSolutions/laravel-pde-client)`.
 The version comes from Composer and falls back to `dev` for untagged builds.
 To identify your application, set either or both optional values in `.env`.
 
@@ -80,6 +80,19 @@ $iu = PDE::intermediateUnit('124000000')->contacts()->sole();
 
 EdNA provides office and school phones, websites, public emails when listed, mailing and physical addresses, and administrator details. Use `contacts()` without a year for open public entities. See [EdNA contacts](docs/contacts.md) for school identifiers, statewide imports, and source coverage.
 
+## District spending per student
+
+```php
+$costs = PDE::schoolDistrict('124157203')->year('2023-24')->financials()->perStudent()->sole();
+
+$current = $costs->currentExpenditurePerAdm;
+$total = $costs->totalExpenditurePerAdm;
+$districtAie = $costs->actualInstructionExpense;
+$aiePerWadm = $costs->hasData('instructionExpensePerWadm') ? $costs->instructionExpensePerWadm : null;
+```
+
+PDE publishes these amounts in the [annual expenditure workbooks](https://www.pa.gov/agencies/education/programs-and-services/schools/grants-and-funding/school-finances/financial-data/summary-of-annual-financial-report-data/afr-data-summary-level). Current and total spending use average daily membership (ADM). Actual Instruction Expense (AIE) is a district total with a separate rate per weighted ADM. The 2024–25 report omits the weighted rate and leaves AIE blank. See [district spending per student](docs/datasets/per-student.md) for availability checks, source links and display examples.
+
 ## Compare budgets and actuals
 
 ```php
@@ -96,18 +109,18 @@ Both amounts share one account object when published for that district and fisca
 
 ## Optional AI integrations
 
-Expose the 17 annual datasets through Laravel AI tools, a reference PDE analyst, or a local MCP server. Integrations are installed independently and share source-backed discovery, safe availability results, and deterministic analysis. See [AI and MCP setup](docs/ai.md).
+Expose the 18 annual datasets through Laravel AI tools, a reference PDE analyst, or a local MCP server. Integrations are installed independently and share source-backed discovery, safe availability results, and deterministic analysis. See [AI and MCP setup](docs/ai.md).
 
 ## Documentation
 
-The [documentation index](docs/index.md) covers the contact directory and 17 annual datasets, including access chains, field definitions, synthetic examples, and historical limitations.
+The [documentation index](docs/index.md) covers the contact directory and 18 annual datasets, including access chains, field definitions, synthetic examples, and historical limitations.
 
 - [Configuration](docs/configuration.md)
 - [Queries and explicit totals](docs/queries.md)
 - [Combined budgets and actuals](docs/financial-comparisons.md)
 - [Historical and missing data](docs/missing-data.md)
 - [Public PDE source citations](docs/sources.md)
-- [All eight raw file accessors](docs/files.md)
+- [Raw file accessors](docs/files.md)
 - [Next-major upgrade guide](docs/upgrade.md)
 - [Release checks](docs/release.md)
 - [Feature roadmap](docs/roadmap.md)

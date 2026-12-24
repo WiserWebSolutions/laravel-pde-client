@@ -20,7 +20,7 @@ final class ToolDefinitions
             'cursor' => $this->string('Continuation cursor from an identical previous query'),
         ];
         $tools = [
-            'list_datasets' => $this->definition('List the 17 supported datasets, fields, units, filters and source pages without downloading data.', []),
+            'list_datasets' => $this->definition('List the supported datasets, fields, units, filters and source pages without downloading data.', []),
             'describe_dataset' => $this->definition('Discover available years and, with an explicit year, observed report schema and sources. Historical coverage is source-backed.', ['dataset' => $dataset, 'year' => $year, ...$this->filterProperties()]),
             'find_districts' => $this->definition('Find districts/LEAs by AUN or name in public enrollment. Exact matches rank first. Ask the user to choose ambiguous names.', [
                 'search' => $this->string('District name or nine-digit AUN') + ['required' => true],

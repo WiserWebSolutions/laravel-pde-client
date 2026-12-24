@@ -84,6 +84,10 @@ Each migration corresponds to a data type that the PDE Client package can parse 
     - The adjusted index fraction, e.g. 0.041 = 4.1%
     - Flexible JSON storage for breakdowns and related metrics
 
+### District spending per student
+
+14. **`2024_01_01_000014_create_per_student_records_table.php`** stores the published annual expenditure rates, ADM, WADM and district-wide AIE by AUN and fiscal year.
+
 ## Using These Templates
 
 To use these migrations in your application:
@@ -150,6 +154,7 @@ These migrations correspond to the following Laravel Data classes in the package
 - `RealEstateTaxRateRecord` → real_estate_tax_rate_records table
 - `SelectedDataRecord` → selected_data_records table
 - `ActOneIndexRecord` → act_one_index_records table
+- `PerStudentRecord` → per_student_records table
 
 ## Notes
 

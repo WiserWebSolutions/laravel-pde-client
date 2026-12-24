@@ -15,6 +15,7 @@ Start with [configuration](configuration.md), [query and year selection](queries
 - [Combining budgets and actuals in one object](financial-comparisons.md)
 - [GFB budgets](datasets/gfb-budgets.md)
 - [AFR actuals](datasets/afr-actuals.md)
+- [District spending per student and AIE](datasets/per-student.md)
 - [Fund balance](datasets/fund-balance.md)
 - [Indebtedness](datasets/indebtedness.md)
 - [Real estate tax rates](datasets/real-estate-tax-rates.md)

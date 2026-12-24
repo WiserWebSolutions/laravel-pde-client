@@ -21,6 +21,8 @@ $records = $query->records(); // LazyCollection<SelectedDataRecord>, flat record
 
 Aid ratio is a fraction; WADM/ADM are membership measures; equalized mills are millage; population density is residents per square mile. Instruction expense per WADM and total expenditure per ADM are published USD per membership unit, not ratios recomputed by this package. Rank fields are published positions. The aid-ratio reference year can differ from the expense year.
 
+For current expenditures per ADM, district-wide AIE and the published per-student rates together, use [district spending per student](per-student.md). Its annual AFR reports have their own publication schedule.
+
 ## Example data
 
 These values are synthetic fixtures, not statistics for the named AUN. The complete access chain, PHP property value, and this JSON are checked in DocumentationExamplesTest. The JSON below is one DTO; get() returns a collection containing DTOs.

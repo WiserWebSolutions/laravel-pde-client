@@ -10,13 +10,14 @@ Each migration corresponds to a Data class that the PDE Client can parse and ret
 
 ## Quick Lookup by Dataset
 
-### Financial Data (5 tables)
+### Financial Data (6 tables)
 
 | Migration | Purpose | Related Class | Data Source |
 |-----------|---------|---------------|-------------|
 | `2024_01_01_000001_create_financial_records_table.php` | Budget (GFB) and Actual (AFR) financial records | `FinancialRecord` | GFB/AFR |
 | `2024_01_01_000002_create_indebtedness_records_table.php` | Statement of Indebtedness | `IndebtednessRecord` | AFR |
 | `2024_01_01_000003_create_fund_balance_records_table.php` | Fund balance by classification | `FundBalanceRecord` | AFR |
+| `2024_01_01_000014_create_per_student_records_table.php` | District spending per student and AIE | `PerStudentRecord` | AFR summary |
 | `2024_01_01_000011_create_real_estate_tax_rate_records_table.php` | Real estate tax rates | `RealEstateTaxRateRecord` | Financial Data Elements |
 | `2024_01_01_000012_create_selected_data_records_table.php` | Miscellaneous financial data | `SelectedDataRecord` | Financial Data Elements |
 
@@ -48,7 +49,7 @@ Each migration corresponds to a Data class that the PDE Client can parse and ret
 |-----------|---------|---------------|-------------|
 | `2024_01_01_000013_create_act_one_index_records_table.php` | Act One Index values | `ActOneIndexRecord` | Financial Data Elements |
 
-## Total: 13 Tables
+## 14 tables in total
 
 ## How to Use
 
@@ -61,7 +62,7 @@ Each migration corresponds to a Data class that the PDE Client can parse and ret
 
 [Endpoint field definitions](docs/index.md) · [Strict/null export policy](docs/missing-data.md)
 
-The templates are tested against all 17 documented flat-record examples using an isolated SQLite database. Each adds an optional availability JSON column that a consumer importer must populate explicitly. A nullable database column alone does not preserve the reason a value is missing.
+The templates are tested against all documented flat-record examples using an isolated SQLite database. Each adds an optional availability JSON column that a consumer importer must populate explicitly. A nullable database column alone does not preserve the reason a value is missing.
 
 Each template also includes a nullable `provenance` JSON column. Save the entire `$record->provenance->toArray()` object to preserve both public source URLs and the fields they support; a record can have several sources. Use an Eloquent `array` cast or explicit JSON encoding with the query builder. Existing tables require an application migration. See [source citations](docs/sources.md).
 
@@ -179,7 +180,8 @@ migrations/
 ├── 2024_01_01_000010_create_adm_records_table.php
 ├── 2024_01_01_000011_create_real_estate_tax_rate_records_table.php
 ├── 2024_01_01_000012_create_selected_data_records_table.php
-└── 2024_01_01_000013_create_act_one_index_records_table.php
+├── 2024_01_01_000013_create_act_one_index_records_table.php
+└── 2024_01_01_000014_create_per_student_records_table.php
 
 TEMPLATE_MIGRATIONS.md  # This file - quick reference
 STORING_PDE_DATA.md      # Complete guide to fetching and storing

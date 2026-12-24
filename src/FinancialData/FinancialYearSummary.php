@@ -17,7 +17,7 @@ use WiserWebSolutions\PDEClient\Support\DataProvenance;
 /**
  * One fiscal year's financial data for one LEA, merging every sibling
  * dataset FinancialQuery selected (fundBalance, indebtedness,
- * realEstateTaxRates, selectedData, actOneIndex - each opted into with its
+ * realEstateTaxRates, selectedData, perStudent, actOneIndex - each opted into with its
  * matching withX()/withAllDatasets() call) into a single per-year record,
  * alongside every account-code FinancialRecord this query matched, nested in
  * `accounts` for drill-down. Produced by
@@ -62,6 +62,8 @@ final class FinancialYearSummary extends Data
 
     public readonly ?SelectedDataRecord $selectedData;
 
+    public readonly ?PerStudentRecord $perStudent;
+
     public readonly ?ActOneIndexRecord $actOneIndex;
 
     public readonly Collection $accounts;
@@ -86,13 +88,14 @@ final class FinancialYearSummary extends Data
         ?DataProvenance $provenance = null,
         ?string $institutionCategory = null,
         ?string $institutionName = null,
+        ?PerStudentRecord $perStudent = null,
     ) {
         $institutionName ??= $districtName;
         $districtName ??= $institutionName;
         if ($institutionName !== $districtName) {
             throw new \InvalidArgumentException('Conflicting institution names.');
         }
-        $values = compact('aun', 'institutionName', 'districtName', 'institutionCategory', 'county', 'fiscalYear', 'fundBalance', 'indebtedness', 'realEstateTaxRates', 'selectedData', 'actOneIndex', 'accounts');
+        $values = compact('aun', 'institutionName', 'districtName', 'institutionCategory', 'county', 'fiscalYear', 'fundBalance', 'indebtedness', 'realEstateTaxRates', 'selectedData', 'perStudent', 'actOneIndex', 'accounts');
         $this->provenance = DataProvenance::forValues($values, $provenance ?? $availability?->provenance);
         $this->initializeData($values, $availability);
         $this->aun = $aun;
@@ -129,6 +132,11 @@ final class FinancialYearSummary extends Data
             $this->markUnavailable('selectedData');
         } else {
             $this->selectedData = $selectedData;
+        }
+        if ($this->availability('perStudent') === DataAvailability::NotCollected) {
+            $this->markUnavailable('perStudent');
+        } else {
+            $this->perStudent = $perStudent;
         }
         if ($this->availability('actOneIndex') === DataAvailability::NotCollected) {
             $this->markUnavailable('actOneIndex');

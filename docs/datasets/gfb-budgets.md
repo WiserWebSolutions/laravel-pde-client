@@ -39,6 +39,7 @@ These values are synthetic fixtures, not statistics for the named AUN. The compl
     "indebtedness": null,
     "real_estate_tax_rates": null,
     "selected_data": null,
+    "per_student": null,
     "act_one_index": null,
     "accounts": [
         {
@@ -158,6 +159,7 @@ These values are synthetic fixtures, not statistics for the named AUN. The compl
             "indebtedness": [],
             "real_estate_tax_rates": [],
             "selected_data": [],
+            "per_student": [],
             "act_one_index": []
         }
     }
@@ -179,6 +181,7 @@ PHP uses camelCase; the serialized payload uses snake_case. Nullable fields reta
 - `indebtedness` → `indebtedness` (`Collection|null`): Optional collection of IndebtednessRecord objects.
 - `realEstateTaxRates` → `real_estate_tax_rates` (`Collection|null`): Optional collection of county/notes tax-rate records.
 - `selectedData` → `selected_data` (`SelectedDataRecord|null`): Optional nested SelectedDataRecord.
+- `perStudent` → `per_student` (`PerStudentRecord|null`) holds [district spending per student](per-student.md) when requested.
 - `actOneIndex` → `act_one_index` (`ActOneIndexRecord|null`): Optional nested ActOneIndexRecord.
 - `accounts` → `accounts` (`Collection`): Collection of FinancialRecord objects for the selected year/accounts.
 

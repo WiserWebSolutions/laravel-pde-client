@@ -1,0 +1,57 @@
+{
+    "aun": "124157203",
+    "district_name": "Fixture District",
+    "county": "Fixture County",
+    "fiscal_year": "2024-2025",
+    "adm": 100,
+    "wadm": 105,
+    "current_expenditure_per_adm": 11000,
+    "total_expenditure_per_adm": 12000,
+    "actual_instruction_expense": 945000,
+    "instruction_expense_per_wadm": 9000,
+    "provenance": {
+        "sources": [
+            {
+                "id": "a992bdc27171e048be70c6bab02f782ba2351f5e246f435b02e7ce3b5bbba584",
+                "label": "Synthetic per-student workbook",
+                "url": "https://fixtures.example/per-student.xlsx",
+                "page_url": "https://fixtures.example/reports/per-student",
+                "period": "2024-2025",
+                "sha256": null,
+                "downloaded_at": null
+            }
+        ],
+        "field_sources": {
+            "aun": [
+                "a992bdc27171e048be70c6bab02f782ba2351f5e246f435b02e7ce3b5bbba584"
+            ],
+            "district_name": [
+                "a992bdc27171e048be70c6bab02f782ba2351f5e246f435b02e7ce3b5bbba584"
+            ],
+            "county": [
+                "a992bdc27171e048be70c6bab02f782ba2351f5e246f435b02e7ce3b5bbba584"
+            ],
+            "fiscal_year": [
+                "a992bdc27171e048be70c6bab02f782ba2351f5e246f435b02e7ce3b5bbba584"
+            ],
+            "adm": [
+                "a992bdc27171e048be70c6bab02f782ba2351f5e246f435b02e7ce3b5bbba584"
+            ],
+            "wadm": [
+                "a992bdc27171e048be70c6bab02f782ba2351f5e246f435b02e7ce3b5bbba584"
+            ],
+            "current_expenditure_per_adm": [
+                "a992bdc27171e048be70c6bab02f782ba2351f5e246f435b02e7ce3b5bbba584"
+            ],
+            "total_expenditure_per_adm": [
+                "a992bdc27171e048be70c6bab02f782ba2351f5e246f435b02e7ce3b5bbba584"
+            ],
+            "actual_instruction_expense": [
+                "a992bdc27171e048be70c6bab02f782ba2351f5e246f435b02e7ce3b5bbba584"
+            ],
+            "instruction_expense_per_wadm": [
+                "a992bdc27171e048be70c6bab02f782ba2351f5e246f435b02e7ce3b5bbba584"
+            ]
+        }
+    }
+}

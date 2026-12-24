@@ -52,6 +52,14 @@ return [
             ),
             'download_directory' => 'pde-client/afr',
         ],
+
+        'afr_summary' => [
+            'page_url' => env(
+                'PDE_AFR_SUMMARY_PAGE_URL',
+                'https://www.pa.gov/agencies/education/programs-and-services/schools/grants-and-funding/school-finances/financial-data/summary-of-annual-financial-report-data/afr-data-summary-level'
+            ),
+            'download_directory' => 'pde-client/afr-summary',
+        ],
     ],
 
     /*

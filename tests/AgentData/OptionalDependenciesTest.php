@@ -12,7 +12,7 @@ class OptionalDependenciesTest extends TestCase
 {
     public function test_core_catalog_loads_without_optional_packages(): void
     {
-        $this->assertCount(17, PDE::catalog()->all());
+        $this->assertCount(18, PDE::catalog()->all());
     }
 
     public function test_requesting_ai_tools_without_the_sdk_explains_the_missing_dependency(): void

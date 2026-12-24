@@ -24,7 +24,7 @@ $flat = $query->records(); // LazyCollection<FinancialRecord>, both amounts on e
 $json = $result->toJson();
 ```
 
-Remove account() to include all accounts. Use expenditures()/expenses() for spending. Existing account/category filters and optional withFundBalance(), withIndebtedness(), withTaxRates(), withSelectedData(), or withActOneIndex() inclusions work with the combined selector. withAllDatasets() includes those sibling datasets; budgetAndActual() controls the two financial measures.
+Remove account() to include all accounts. Use expenditures()/expenses() for spending. Existing account/category filters and optional withFundBalance(), withIndebtedness(), withTaxRates(), withSelectedData(), [withPerStudent()](datasets/per-student.md), or withActOneIndex() inclusions work with the combined selector. withAllDatasets() includes those sibling datasets. budgetAndActual() controls the two financial measures.
 
 Records match by district AUN, fiscal year, category, and account/function code. Budgets and actuals roll up independently. GFB expenditure function/object amounts are aggregated to the function code used by AFR expenditure records. Account detail available in only one measure remains in the result with the other measure null. Matching never uses another district or fiscal year to fill a gap.
 
@@ -44,6 +44,7 @@ These are synthetic fixture values, not statistics for the named AUN. Documentat
     "indebtedness": null,
     "real_estate_tax_rates": null,
     "selected_data": null,
+    "per_student": null,
     "act_one_index": null,
     "accounts": [
         {
@@ -188,6 +189,7 @@ These are synthetic fixture values, not statistics for the named AUN. Documentat
             "indebtedness": [],
             "real_estate_tax_rates": [],
             "selected_data": [],
+            "per_student": [],
             "act_one_index": []
         }
     }

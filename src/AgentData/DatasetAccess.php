@@ -27,6 +27,7 @@ final class DatasetAccess
             'gfb-budgets' => app(FinancialDataRepository::class)->availableBudgetYears(),
             'afr-actuals' => app(FinancialDataRepository::class)->availableActualYears(isset($filters['category']) ? FinancialCategory::from($filters['category']) : null),
             'fund-balance' => app(FinancialDataRepository::class)->availableFundBalanceYears(),
+            'per-student' => app(FinancialDataRepository::class)->availablePerStudentYears(),
             'indebtedness' => app(FinancialDataRepository::class)->availableIndebtednessYears(),
             'public-enrollment' => app(EnrollmentDataRepository::class)->availablePublicYears(),
             'enrollment-projections' => app(EnrollmentDataRepository::class)->availableProjectionYears(),
@@ -58,6 +59,7 @@ final class DatasetAccess
             'gfb-budgets' => $context->financials()->budget(),
             'afr-actuals' => $context->financials()->actual(),
             'fund-balance' => $context->financials()->fundBalance(),
+            'per-student' => $context->financials()->perStudent(),
             'indebtedness' => $context->financials()->indebtedness(),
             'real-estate-tax-rates' => $context->financials()->realEstateTaxRates(),
             'selected-data' => $context->financials()->selectedData(),
@@ -123,6 +125,7 @@ final class DatasetAccess
 
         return [match ($id) {
             'fund-balance' => $financial()->fundBalance($year),
+            'per-student' => $financial()->perStudent($year),
             'indebtedness' => $financial()->indebtedness($year),
             'public-enrollment' => $enrollment()->publicTable($year),
             'enrollment-projections' => $enrollment()->projectionTable($year),

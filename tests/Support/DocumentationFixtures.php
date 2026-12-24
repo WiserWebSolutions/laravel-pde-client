@@ -67,6 +67,11 @@ final class DocumentationFixtures
                 return DocumentationFixtures::years();
             }
 
+            public function availablePerStudentYears(): array
+            {
+                return DocumentationFixtures::years();
+            }
+
             public function availableIndebtednessYears(): array
             {
                 return DocumentationFixtures::years();
@@ -95,6 +100,15 @@ final class DocumentationFixtures
             public function fundBalance(FiscalYear $year): RowTable
             {
                 return DocumentationFixtures::row([['committed' => 1000.0, 'assigned' => 2000.0, 'unassigned' => 3000.0]], 'fund-balance');
+            }
+
+            public function perStudent(FiscalYear $year): RowTable
+            {
+                return DocumentationFixtures::row([[
+                    'adm' => 100.0, 'wadm' => 105.0,
+                    'current_expenditure_per_adm' => 11000.0, 'total_expenditure_per_adm' => 12000.0,
+                    'actual_instruction_expense' => 945000.0, 'instruction_expense_per_wadm' => 9000.0,
+                ]], 'per-student');
             }
 
             public function indebtedness(FiscalYear $year): RowTable

@@ -38,6 +38,7 @@ class DataFileLocator
         private readonly GfbFinancialData $gfb,
         private readonly AfrFinancialData $afr,
         private readonly LocalWorkbookStore $store,
+        private readonly ?AfrSummaryFiles $afrSummary = null,
     ) {}
 
     /**
@@ -80,6 +81,33 @@ class DataFileLocator
             ?? throw DataSetNotFoundException::noneMatched('full AFR for '.$year->long());
 
         return $this->store->ensureLocal($file, config('pde-client.financial_data.afr.download_directory', 'pde-client/afr'));
+    }
+
+    /** @return array<int, RemoteFile> Annual expenditure summaries keyed by fiscal year start. */
+    public function expenditureSummaryFiles(): array
+    {
+        $files = [];
+        foreach (($this->afrSummary ?? app(AfrSummaryFiles::class))->get() as $file) {
+            if (! preg_match('/^Expenditure\s+Data\s+(\d{4}-\d{2,4})\b/iu', $file->label, $match)) {
+                continue;
+            }
+            $year = FiscalYear::parse($match[1]);
+            if (isset($files[$year->startYear]) && $files[$year->startYear]->url !== $file->url) {
+                throw DataSetNotFoundException::multipleMatched("AFR expenditure summaries for {$year}", 2);
+            }
+            $files[$year->startYear] = $file;
+        }
+        krsort($files);
+
+        return $files;
+    }
+
+    public function expenditureSummaryPath(FiscalYear $year): string
+    {
+        $file = $this->expenditureSummaryFiles()[$year->startYear]
+            ?? throw DataSetNotFoundException::noneMatched("AFR expenditure summary for {$year}");
+
+        return $this->store->ensureLocal($file, config('pde-client.financial_data.afr_summary.download_directory', 'pde-client/afr-summary'));
     }
 
     public function gfbWorkbookPath(FiscalYear $year): string

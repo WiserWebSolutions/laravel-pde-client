@@ -87,7 +87,7 @@ class McpIntegrationTest extends TestCase
         foreach ($responses as $response) {
             $this->assertArrayNotHasKey('error', $response, json_encode($response));
         }
-        $this->assertCount(24, $responses[1]['result']['tools']);
-        $this->assertCount(17, $responses[2]['result']['structuredContent']['data']);
+        $this->assertCount(25, $responses[1]['result']['tools']);
+        $this->assertCount(18, $responses[2]['result']['structuredContent']['data']);
     }
 }

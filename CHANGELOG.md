@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.6.0 — 2026-12-23
+
+- Added `financials()->perStudent()` for district spending per ADM, Actual Instruction Expense and AIE per weighted ADM from PDE's summary-level AFR workbooks. Use `withPerStudent()` to include the record in financial summaries. The new `per_student` key defaults to null and `withAllDatasets()` includes it.
+
 ## v5.5.0 — 2026-12-23
 
 - Identify PDE and EdNA requests with the package version and repository. Support a custom user agent and an optional public contact email.

@@ -37,7 +37,7 @@ use WiserWebSolutions\PDEClient\Support\SourcedValue;
  * Fluent query over one institution's PDE financial data - budget numbers from
  * the GFB, actual numbers from the AFR, or both merged per account code. This
  * is the hub of the "financials" category: fundBalance(), indebtedness(),
- * realEstateTaxRates()/taxRates(), selectedData(), and actOneIndex() branch
+ * realEstateTaxRates()/taxRates(), selectedData(), perStudent(), and actOneIndex() branch
  * into the category's other datasets, carrying over whatever institution()/
  * year() is already set.
  *
@@ -50,6 +50,7 @@ use WiserWebSolutions\PDEClient\Support\SourcedValue;
  *     PDE::institution('101260303')->financials()->indebtedness()->get();
  *     PDE::institution('101260303')->financials()->realEstateTaxRates()->get();
  *     PDE::institution('101260303')->financials()->selectedData()->get();
+ *     PDE::schoolDistrict('101260303')->year('2023-24')->financials()->perStudent()->sole();
  *     PDE::institution('101260303')->financials()->actOneIndex()->get();
  *     PDE::institution('101260303')->financials()->withFundBalance()->withActOneIndex()->get();  // nested into the summary below
  *     PDE::institution('101260303')->financials()->withAllDatasets()->get();                      // every sibling dataset nested in
@@ -65,7 +66,7 @@ use WiserWebSolutions\PDEClient\Support\SourcedValue;
  * fold every account-code record into one FinancialYearSummary per fiscal
  * year, with that year's underlying FinancialRecords nested in `accounts` for
  * drill-down, and - with withFundBalance()/withIndebtedness()/
- * withRealEstateTaxRates()/withSelectedData()/withActOneIndex()/
+ * withRealEstateTaxRates()/withSelectedData()/withPerStudent()/withActOneIndex()/
  * withAllDatasets() - that year's sibling dataset(s) attached alongside. get()
  * always returns a Collection<int, FinancialYearSummary>, including for a
  * single year; first() returns the first summary or null, and sole() requires
@@ -105,6 +106,8 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
 
     private bool $withSelectedData = false;
 
+    private bool $withPerStudent = false;
+
     private bool $withActOneIndex = false;
 
     public function __construct(
@@ -142,6 +145,12 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
     public function selectedData(): SelectedDataQuery
     {
         return $this->seedSibling((new SelectedDataQuery($this->financialDataElementsRepository)));
+    }
+
+    /** Published district spending and AIE from the summary-level AFR. */
+    public function perStudent(): PerStudentQuery
+    {
+        return $this->seedSibling(new PerStudentQuery($this->repository));
     }
 
     /** Act 1 adjusted index (max property tax increase without exception/referendum) - a sibling dataset in the financials category. */
@@ -226,6 +235,20 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
         return $this;
     }
 
+    public function withPerStudent(): static
+    {
+        $this->withPerStudent = true;
+
+        return $this;
+    }
+
+    public function withoutPerStudent(): static
+    {
+        $this->withPerStudent = false;
+
+        return $this;
+    }
+
     /** Nests each year's ActOneIndexRecord into that year's FinancialYearSummary. */
     public function withActOneIndex(): static
     {
@@ -245,7 +268,7 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
     /**
      * Nests every sibling dataset this query knows how to blend into one
      * FinancialYearSummary per year - same as calling withFundBalance(),
-     * withIndebtedness(), withRealEstateTaxRates(), withSelectedData(), and
+     * withIndebtedness(), withRealEstateTaxRates(), withSelectedData(), withPerStudent(), and
      * withActOneIndex() individually.
      */
     public function withAllDatasets(): static
@@ -254,6 +277,7 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
         $this->withIndebtedness = true;
         $this->withRealEstateTaxRates = true;
         $this->withSelectedData = true;
+        $this->withPerStudent = true;
         $this->withActOneIndex = true;
 
         return $this;
@@ -580,12 +604,13 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
             indebtedness: $this->indebtednessFor($first->aun, $year),
             realEstateTaxRates: $this->realEstateTaxRatesFor($first->aun, $year),
             selectedData: $this->selectedDataFor($first->aun, $year),
+            perStudent: $this->perStudentFor($year),
             actOneIndex: $this->actOneIndexFor($first->aun, $year),
             accounts: $records->values(),
             availability: new AvailabilityMetadata(array_combine(
-                ['fundBalance', 'indebtedness', 'realEstateTaxRates', 'selectedData', 'actOneIndex'],
+                ['fundBalance', 'indebtedness', 'realEstateTaxRates', 'selectedData', 'perStudent', 'actOneIndex'],
                 array_map(fn ($requested) => $requested ? DataAvailability::Available : DataAvailability::NotRequested, [
-                    $this->withFundBalance, $this->withIndebtedness, $this->withRealEstateTaxRates, $this->withSelectedData, $this->withActOneIndex,
+                    $this->withFundBalance, $this->withIndebtedness, $this->withRealEstateTaxRates, $this->withSelectedData, $this->withPerStudent, $this->withActOneIndex,
                 ]),
             )),
         );
@@ -642,6 +667,22 @@ class FinancialQuery implements AcceptsQueryContext, IteratorAggregate
             }
 
             return collect();
+        }
+    }
+
+    private function perStudentFor(FiscalYear $year): ?PerStudentRecord
+    {
+        if (! $this->withPerStudent) {
+            return null;
+        }
+        try {
+            return $this->perStudent()->year($year)->first();
+        } catch (DataSetNotFoundException $exception) {
+            if ($exception->matches > 1) {
+                throw $exception;
+            }
+
+            return null;
         }
     }
 

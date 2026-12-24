@@ -49,8 +49,13 @@ class AgentToolsTest extends TestCase
 
     public function test_catalog_and_observed_schema_are_discoverable_without_invented_cutoffs(): void
     {
-        $this->assertCount(17, $this->executeTool('list_datasets')['data']);
-        $this->assertCount(24, app(ToolDefinitions::class)->all());
+        $this->assertCount(18, $this->executeTool('list_datasets')['data']);
+        $this->assertCount(25, app(ToolDefinitions::class)->all());
+        $units = app(DatasetCatalog::class)->units('per-student');
+        $this->assertSame('USD_per_ADM', $units['current_expenditure_per_adm']);
+        $this->assertSame('USD_per_ADM', $units['total_expenditure_per_adm']);
+        $this->assertSame('USD', $units['actual_instruction_expense']);
+        $this->assertSame('USD_per_WADM', $units['instruction_expense_per_wadm']);
         $description = $this->executeTool('describe_dataset', ['dataset' => 'pssa', 'year' => '2024-2025']);
         $this->assertSame(['2024-2025'], $description['data'][0]['available_years']);
         $this->assertCount(1, $description['data'][0]['observed_schema']);

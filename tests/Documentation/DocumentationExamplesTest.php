@@ -66,7 +66,7 @@ class DocumentationExamplesTest extends TestCase
         $value = eval('return '.$definition['access'].';');
         $this->assertEquals($definition['expected'], $value);
         $this->assertInstanceOf('WiserWebSolutions\\PDEClient\\'.match ($definition['type']) {
-            'FinancialYearSummary', 'FundBalanceRecord', 'IndebtednessRecord' => 'FinancialData\\',
+            'FinancialYearSummary', 'FundBalanceRecord', 'IndebtednessRecord', 'PerStudentRecord' => 'FinancialData\\',
             'EnrollmentYearSummary', 'EconomicallyDisadvantagedRecord' => 'Enrollment\\',
             'AssessmentRecord' => 'Assessment\\',
             'GraduationRecord', 'DropoutRecord' => 'Graduation\\',

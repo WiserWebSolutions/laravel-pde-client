@@ -9,6 +9,7 @@ use WiserWebSolutions\PDEClient\Facades\PDE;
 
 PDE::gfb()->get(); // Collection<RemoteFile>
 PDE::afr()->get(); // Collection<RemoteFile>
+PDE::afrSummaryFiles()->matching('Expenditure Data')->get(); // Annual expenditure workbooks
 PDE::enrollmentFiles()->get(); // Collection<RemoteFile>
 PDE::assessmentFiles()->get(); // Collection<RemoteFile>
 PDE::graduationFiles()->get(); // Collection<RemoteFile>

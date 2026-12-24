@@ -8,6 +8,7 @@ use WiserWebSolutions\PDEClient\PDEClientManager;
 /**
  * @method static \WiserWebSolutions\PDEClient\FinancialData\GfbFinancialData gfb()
  * @method static \WiserWebSolutions\PDEClient\FinancialData\AfrFinancialData afr()
+ * @method static \WiserWebSolutions\PDEClient\FinancialData\AfrSummaryFiles afrSummaryFiles()
  * @method static \WiserWebSolutions\PDEClient\Enrollment\EnrollmentFiles enrollmentFiles()
  * @method static \WiserWebSolutions\PDEClient\Assessment\AssessmentFiles assessmentFiles()
  * @method static \WiserWebSolutions\PDEClient\Graduation\GraduationFiles graduationFiles()

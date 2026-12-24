@@ -2,7 +2,7 @@
 
 [Documentation index](index.md)
 
-The package exposes 24 read-only tools: three discovery tools, 17 dataset tools, and four analysis tools. Laravel AI and MCP share schemas, validation, query builders, calculations, serialization, and errors. Either adapter can be installed independently. The core retains PHP 8.2 and Laravel 10–13 support.
+The package exposes 25 read-only tools across three discovery tools, 18 dataset tools and four analysis tools. Laravel AI and MCP share schemas, validation, query builders, calculations, serialization, and errors. Either adapter can be installed independently. The core retains PHP 8.2 and Laravel 10–13 support.
 
 ## Laravel AI SDK
 
@@ -73,7 +73,7 @@ Configure the client with its equivalent of:
 
 Use the PHP executable that runs your application. On Windows, supply an absolute Windows path to `artisan`, escaping backslashes in JSON. The client launches and owns this local process. MCP use requires no AI provider credentials in Laravel. Tools retrieve public PDE workbooks and use normal package caches.
 
-The server exposes all 24 tools, `pde://catalog`, 17 `pde://datasets/{dataset-id}` resources, and the `pde_analysis` prompt. Resources contain definitions; `describe_dataset` discovers available years and report schema. No HTTP route is registered.
+The server exposes all 25 tools, `pde://catalog`, 18 `pde://datasets/{dataset-id}` resources, and the `pde_analysis` prompt. Resources contain definitions. Use `describe_dataset` to discover available years and report schema. No HTTP route is registered.
 
 Inspect it with `php artisan mcp:inspector pde`.
 

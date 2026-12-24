@@ -9,6 +9,7 @@
     "indebtedness": null,
     "real_estate_tax_rates": null,
     "selected_data": null,
+    "per_student": null,
     "act_one_index": null,
     "accounts": [
         {
@@ -128,6 +129,7 @@
             "indebtedness": [],
             "real_estate_tax_rates": [],
             "selected_data": [],
+            "per_student": [],
             "act_one_index": []
         }
     }

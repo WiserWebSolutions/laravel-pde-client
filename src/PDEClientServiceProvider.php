@@ -11,6 +11,7 @@ use WiserWebSolutions\PDEClient\Contracts\FileDownloader;
 use WiserWebSolutions\PDEClient\Downloaders\FilesystemDownloader;
 use WiserWebSolutions\PDEClient\Enrollment\Finders\EnrollmentFileFinder;
 use WiserWebSolutions\PDEClient\Enums\MissingDataBehavior;
+use WiserWebSolutions\PDEClient\FinancialData\AfrSummaryFiles;
 use WiserWebSolutions\PDEClient\FinancialData\ChartOfAccounts\ChartOfAccounts;
 use WiserWebSolutions\PDEClient\FinancialData\Finders\AfrFileFinder;
 use WiserWebSolutions\PDEClient\FinancialData\Finders\GfbFileFinder;
@@ -46,12 +47,14 @@ class PDEClientServiceProvider extends ServiceProvider
             cacheTtlSeconds: $app['config']->get('pde-client.cache_ttl'),
         ));
 
-        $this->app->bind(AfrFileFinder::class, fn (Application $app) => new AfrFileFinder(
-            pageUrl: $app['config']->get('pde-client.financial_data.afr.page_url'),
-            http: $app->make(HttpFactory::class),
-            cache: $app->make(CacheRepository::class),
-            cacheTtlSeconds: $app['config']->get('pde-client.cache_ttl'),
-        ));
+        $afrFinder = fn (string $source) => new AfrFileFinder(
+            pageUrl: $this->app['config']->get("pde-client.financial_data.{$source}.page_url"),
+            http: $this->app->make(HttpFactory::class),
+            cache: $this->app->make(CacheRepository::class),
+            cacheTtlSeconds: $this->app['config']->get('pde-client.cache_ttl'),
+        );
+        $this->app->bind(AfrFileFinder::class, fn () => $afrFinder('afr'));
+        $this->app->when(AfrSummaryFiles::class)->needs(AfrFileFinder::class)->give(fn () => $afrFinder('afr_summary'));
 
         $this->app->bind(EnrollmentFileFinder::class, fn (Application $app) => new EnrollmentFileFinder(
             pageUrl: $app['config']->get('pde-client.enrollment.page_url'),

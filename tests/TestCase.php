@@ -36,6 +36,7 @@ abstract class TestCase extends Orchestra
     {
         $app['config']->set('pde-client.financial_data.gfb.page_url', 'https://pde-client-tests.example/gfb');
         $app['config']->set('pde-client.financial_data.afr.page_url', 'https://pde-client-tests.example/afr');
+        $app['config']->set('pde-client.financial_data.afr_summary.page_url', 'https://pde-client-tests.example/afr-summary');
         $app['config']->set('pde-client.enrollment.page_url', 'https://pde-client-tests.example/enrollment');
         $app['config']->set('pde-client.assessment.page_url', 'https://pde-client-tests.example/assessment');
         $app['config']->set('pde-client.graduation.page_url', 'https://pde-client-tests.example/graduation');

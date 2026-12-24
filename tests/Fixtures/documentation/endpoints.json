@@ -15,6 +15,14 @@
     "expected": 1100,
     "type": "FinancialYearSummary"
   },
+  "per-student": {
+    "title": "District spending per student",
+    "expression": "PDE::schoolDistrict('124157203')->year('2024-2025')->financials()->perStudent()",
+    "field": "currentExpenditurePerAdm",
+    "access": "$result->currentExpenditurePerAdm",
+    "expected": 11000,
+    "type": "PerStudentRecord"
+  },
   "fund-balance": {
     "title": "Fund balance",
     "expression": "PDE::institution('124157203')->year('2024-2025')->financials()->fundBalance()",
